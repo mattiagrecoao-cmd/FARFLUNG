@@ -92,30 +92,33 @@
         </div>
       </div>
 
-      <!-- Destra: Installa App, Classifica, Atlante, Audio, Tema, Impostazioni, Aiuto -->
-      <div class="ff-card pointer-events-auto rounded-2xl px-1 sm:px-1.5 py-1 sm:py-1.5 flex items-center gap-0.5 sm:gap-1 ml-auto md:ml-0 order-2 md:order-3 shrink-0">
-        <button id="btn-install-app" class="hidden px-2 py-1.5 rounded-xl ff-btn-forest text-[11px] font-extrabold items-center gap-1 shadow-sm" title="Installa FARFLUNG ∞ sul tuo dispositivo">
-          <span>📲</span>
-          <span class="hidden sm:inline">Installa</span>
+      <!-- Destra: Su mobile solo il logo cliccabile per le Impostazioni; su desktop tutte le icone -->
+      <div class="ff-card pointer-events-auto rounded-2xl px-1.5 sm:px-1.5 py-1 sm:py-1.5 flex items-center gap-0.5 sm:gap-1 ml-auto md:ml-0 order-2 md:order-3 shrink-0">
+        <!-- Pulsante Mobile: solo logo -> apre Impostazioni -->
+        <button id="btn-mobile-menu" type="button" class="sm:hidden w-8 h-8 rounded-xl flex items-center justify-center active:scale-95 transition" title="Apri Menu & Impostazioni">
+          <img src="./icon.png" alt="Menu" class="w-6 h-6 rounded-lg object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+          <span class="hidden text-base leading-none">🧭</span>
         </button>
-        <button id="btn-leaderboard" class="w-8 h-8 sm:w-auto sm:h-auto sm:p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition flex items-center justify-center gap-1" title="Classifica Globale e Personale">
-          <span class="text-sm sm:text-base leading-none">🏆</span>
+
+        <!-- Pulsanti Desktop -->
+        <button id="btn-leaderboard" class="hidden sm:flex p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition items-center justify-center gap-1" title="Classifica Globale e Personale">
+          <span class="text-base leading-none">🏆</span>
           <span class="hidden xl:inline text-xs font-bold">Classifica</span>
         </button>
-        <button id="btn-atlas" class="w-8 h-8 sm:w-auto sm:h-auto sm:p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition flex items-center justify-center gap-1" title="Atlante & Passaporto Esploratore">
-          <span class="text-sm sm:text-base leading-none">🗺️</span>
+        <button id="btn-atlas" class="hidden sm:flex p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition items-center justify-center gap-1" title="Atlante & Passaporto Esploratore">
+          <span class="text-base leading-none">🗺️</span>
           <span id="hud-atlas-count" class="hidden lg:inline font-mono-ff text-xs font-bold">0/197</span>
         </button>
-        <button id="btn-sound" class="w-8 h-8 sm:w-auto sm:h-auto sm:p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition flex items-center justify-center" title="Effetti Sonori Cartografici">
-          <span id="sound-icon" class="text-sm sm:text-base leading-none">🔊</span>
+        <button id="btn-sound" class="hidden sm:flex p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition items-center justify-center" title="Effetti Sonori Cartografici">
+          <span id="sound-icon" class="text-base leading-none">🔊</span>
         </button>
-        <button id="btn-theme" class="w-8 h-8 sm:w-auto sm:h-auto sm:p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition flex items-center justify-center" title="Tema Chiaro / Atlante Notturno">
-          <span id="theme-icon" class="text-sm sm:text-base leading-none">🌙</span>
+        <button id="btn-theme" class="hidden sm:flex p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition items-center justify-center" title="Tema Chiaro / Atlante Notturno">
+          <span id="theme-icon" class="text-base leading-none">🌙</span>
         </button>
-        <button id="btn-settings" class="w-8 h-8 sm:w-auto sm:h-auto sm:p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition flex items-center justify-center" title="Impostazioni e Modalità">
-          <span class="text-sm sm:text-base leading-none">⚙️</span>
+        <button id="btn-settings" class="hidden sm:flex p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition items-center justify-center" title="Impostazioni e Modalità">
+          <span class="text-base leading-none">⚙️</span>
         </button>
-        <button id="btn-help" class="w-7 h-8 sm:w-8 sm:h-8 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition font-bold text-xs sm:text-sm flex items-center justify-center" title="Come si gioca">?</button>
+        <button id="btn-help" class="hidden sm:flex w-8 h-8 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition font-bold text-sm items-center justify-center" title="Come si gioca">?</button>
       </div>
     </div>
   </header>
@@ -514,8 +517,32 @@
   <div id="modal-settings" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-backdrop p-4">
     <div class="ff-card rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto ff-scroll">
       <div class="flex items-center justify-between">
-        <h2 class="font-serif-ff text-xl font-bold">⚙️ Modalità & Opzioni</h2>
+        <h2 class="font-serif-ff text-xl font-bold">⚙️ Menu & Opzioni</h2>
         <button data-close-modal="modal-settings" class="w-8 h-8 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 font-bold">✕</button>
+      </div>
+
+      <!-- Accesso rapido per smartphone (Classifica, Atlante, Audio, Tema, Aiuto) -->
+      <div class="grid grid-cols-5 gap-1.5 sm:hidden">
+        <button id="mob-btn-leaderboard" type="button" class="ff-paper py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+          <span class="text-base leading-none">🏆</span>
+          <span class="text-[10px] font-bold">Classifica</span>
+        </button>
+        <button id="mob-btn-atlas" type="button" class="ff-paper py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+          <span class="text-base leading-none">🗺️</span>
+          <span id="mob-atlas-count" class="text-[10px] font-mono-ff font-bold">0/197</span>
+        </button>
+        <button id="mob-btn-sound" type="button" class="ff-paper py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+          <span id="mob-sound-icon" class="text-base leading-none">🔊</span>
+          <span class="text-[10px] font-bold">Audio</span>
+        </button>
+        <button id="mob-btn-theme" type="button" class="ff-paper py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+          <span id="mob-theme-icon" class="text-base leading-none">🌙</span>
+          <span class="text-[10px] font-bold">Tema</span>
+        </button>
+        <button id="mob-btn-help" type="button" class="ff-paper py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+          <span class="text-base font-extrabold leading-none">?</span>
+          <span class="text-[10px] font-bold">Regole</span>
+        </button>
       </div>
 
       <!-- Box Installazione App da Chrome -->
