@@ -1,0 +1,27 @@
+{
+"name": "FARFLUNG ∞ — Spedizioni Geografiche Infinite",
+"short_name": "FARFLUNG ∞",
+"description": "Esplora il globo senza limiti: indizi geografici infiniti, 197 stati e isole, Atlante e Classifica.",
+"start_url": "./",
+"scope": "./",
+"display": "standalone",
+"orientation": "any",
+"background_color": "#c6dce7",
+"theme_color": "#2b4c3f",
+"lang": "it-IT",
+"categories": ["games", "education"],
+"icons": [
+{
+"src": "./icon.png",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "any"
+},
+{
+"src": "./icon.png",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "any maskable"
+}
+]
+}
