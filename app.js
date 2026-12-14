@@ -8,7 +8,6 @@ function initPWA() {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  const hudInstallBtn = document.getElementById('btn-install-app');
   const settingsInstallBtn = document.getElementById('btn-settings-install');
   const settingsInstallDesc = document.getElementById('settings-install-desc');
 
@@ -23,10 +22,6 @@ function initPWA() {
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
-    if (hudInstallBtn) {
-      hudInstallBtn.classList.remove('hidden');
-      hudInstallBtn.classList.add('flex');
-    }
     if (settingsInstallDesc) {
       settingsInstallDesc.textContent = 'Pronta per l’installazione diretta su Chrome!';
     }
@@ -34,10 +29,6 @@ function initPWA() {
 
   window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
-    if (hudInstallBtn) {
-      hudInstallBtn.classList.add('hidden');
-      hudInstallBtn.classList.remove('flex');
-    }
     if (settingsInstallBtn && settingsInstallDesc) {
       settingsInstallBtn.textContent = 'Installata ✓';
       settingsInstallBtn.disabled = true;
@@ -52,10 +43,6 @@ function initPWA() {
       const { outcome } = await deferredInstallPrompt.userChoice;
       if (outcome === 'accepted') {
         deferredInstallPrompt = null;
-        if (hudInstallBtn) {
-          hudInstallBtn.classList.add('hidden');
-          hudInstallBtn.classList.remove('flex');
-        }
       }
     } else if (settingsInstallDesc) {
       const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -69,7 +56,6 @@ function initPWA() {
     }
   };
 
-  if (hudInstallBtn) hudInstallBtn.addEventListener('click', triggerInstall);
   if (settingsInstallBtn) settingsInstallBtn.addEventListener('click', triggerInstall);
 }
 
@@ -1853,7 +1839,10 @@ function getStarsCount() {
 function updateHUD() {
   document.getElementById('hud-km').textContent = `${game.totalKm} km`;
   document.getElementById('hud-gems').textContent = game.gems;
-  document.getElementById('hud-atlas-count').textContent = `${Object.keys(store.found).length}/${COUNTRIES.length}`;
+  const atlasText = `${Object.keys(store.found).length}/${COUNTRIES.length}`;
+  document.getElementById('hud-atlas-count').textContent = atlasText;
+  const mobAtlasEl = document.getElementById('mob-atlas-count');
+  if (mobAtlasEl) mobAtlasEl.textContent = atlasText;
 
   const bestStreak = Math.max(store.bestOverallStreak || 0, store.bestEndless || 0, game.bestRunStreak || 0);
   document.getElementById('hud-best-streak').textContent = bestStreak;
@@ -1887,8 +1876,14 @@ function updateModeUI() {
 function applyPrefs() {
   document.documentElement.classList.toggle('dark', store.prefs.dark);
   document.body.classList.toggle('hide-borders', store.prefs.hideBorders);
-  document.getElementById('theme-icon').textContent = store.prefs.dark ? '☀️' : '🌙';
-  document.getElementById('sound-icon').textContent = store.prefs.sound ? '🔊' : '🔇';
+  const themeEmoji = store.prefs.dark ? '☀️' : '🌙';
+  const soundEmoji = store.prefs.sound ? '🔊' : '🔇';
+  document.getElementById('theme-icon').textContent = themeEmoji;
+  document.getElementById('sound-icon').textContent = soundEmoji;
+  const mobTheme = document.getElementById('mob-theme-icon');
+  const mobSound = document.getElementById('mob-sound-icon');
+  if (mobTheme) mobTheme.textContent = themeEmoji;
+  if (mobSound) mobSound.textContent = soundEmoji;
   const cat = store.prefs.category || 'all';
   const meta = CATEGORY_META[cat] || CATEGORY_META.all;
   document.getElementById('opt-category').value = cat;
@@ -2462,6 +2457,7 @@ function bindEvents() {
   document.getElementById('atlas-filter').addEventListener('input', renderAtlasList);
   document.getElementById('atlas-cont').addEventListener('change', renderAtlasList);
   document.getElementById('btn-settings').addEventListener('click', () => document.getElementById('modal-settings').classList.remove('hidden'));
+  document.getElementById('btn-mobile-menu').addEventListener('click', () => document.getElementById('modal-settings').classList.remove('hidden'));
   document.getElementById('btn-mode-pill').addEventListener('click', () => document.getElementById('modal-settings').classList.remove('hidden'));
   document.getElementById('btn-help').addEventListener('click', () => document.getElementById('modal-help').classList.remove('hidden'));
   document.getElementById('btn-theme').addEventListener('click', () => { store.prefs.dark = !store.prefs.dark; saveStore(); applyPrefs(); });
@@ -2470,6 +2466,31 @@ function bindEvents() {
     saveStore();
     applyPrefs();
     if (store.prefs.sound) playSound('pin');
+  });
+
+  // Pulsanti rapidi nel Menu Impostazioni su Smartphone
+  document.getElementById('mob-btn-leaderboard').addEventListener('click', () => {
+    document.getElementById('modal-settings').classList.add('hidden');
+    openLeaderboardModal();
+  });
+  document.getElementById('mob-btn-atlas').addEventListener('click', () => {
+    document.getElementById('modal-settings').classList.add('hidden');
+    openAtlasModal('atlas');
+  });
+  document.getElementById('mob-btn-sound').addEventListener('click', () => {
+    store.prefs.sound = !store.prefs.sound;
+    saveStore();
+    applyPrefs();
+    if (store.prefs.sound) playSound('pin');
+  });
+  document.getElementById('mob-btn-theme').addEventListener('click', () => {
+    store.prefs.dark = !store.prefs.dark;
+    saveStore();
+    applyPrefs();
+  });
+  document.getElementById('mob-btn-help').addEventListener('click', () => {
+    document.getElementById('modal-settings').classList.add('hidden');
+    document.getElementById('modal-help').classList.remove('hidden');
   });
 
   document.querySelectorAll('[data-close-modal]').forEach(btn => {
