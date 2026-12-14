@@ -27,6 +27,29 @@
 </head>
 <body>
   <!-- ========================================================================
+       1. PLANISFERO A SCHERMO INTERO, LOADER & TOOLTIP CURSORE
+       ======================================================================== -->
+  <main id="map-container" class="fixed inset-0 z-0 overflow-hidden">
+    <svg id="world-svg"></svg>
+
+    <div id="map-loader" class="fixed inset-0 z-40 flex items-center justify-center p-4" style="background: var(--ocean-bg);">
+      <div class="ff-card rounded-2xl p-6 max-w-xs w-full text-center space-y-3">
+        <img src="./icon.png" alt="FARFLUNG ∞" class="w-12 h-12 mx-auto rounded-2xl object-cover animate-bounce" onerror="this.style.display='none'; document.getElementById('loader-fallback-icon').classList.remove('hidden');">
+        <div id="loader-fallback-icon" class="hidden text-3xl animate-bounce">🧭</div>
+        <div class="font-serif-ff text-lg font-bold">FARFLUNG ∞</div>
+        <p id="loader-msg" class="text-xs leading-relaxed" style="color: var(--ink-secondary);">
+          Tracciamento di 197 stati, isole e rotte infinite...
+        </p>
+        <button id="btn-retry-map" type="button" class="hidden w-full py-2 rounded-xl ff-btn-primary text-xs font-bold">
+          Riprova Caricamento
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <div id="map-tooltip" class="hidden ff-card rounded-xl px-2.5 py-1 text-xs font-bold shadow-md"></div>
+
+  <!-- ========================================================================
        2. BARRA SUPERIORE (HUD RESPONSIVE PULITA + PILLOLA PUNTEGGI COMPATTA)
        ======================================================================== -->
   <header class="fixed safe-top z-20 pointer-events-none">
@@ -73,27 +96,6 @@
 
       <!-- Destra: Su mobile solo il logo cliccabile per le Impostazioni; su desktop tutte le icone -->
       <div class="ff-card pointer-events-auto rounded-2xl px-1.5 py-1 sm:py-1.5 flex items-center gap-0.5 sm:gap-1 ml-auto md:ml-0 order-2 md:order-3 shrink-0">
-        <div class="flex items-center gap-1" title="Gemme Farflung (risposte da 100 km)">
-          <span class="text-xs sm:text-sm">💎</span>
-          <span class="font-mono-ff font-bold text-xs sm:text-sm" id="hud-gems">0</span>
-        </div>
-        <div id="hud-streak-wrap" class="hidden items-center gap-1">
-          <div class="h-3.5 sm:h-4 w-[1px]" style="background: var(--card-border);"></div>
-          <span class="text-xs sm:text-sm">🔥</span>
-          <span class="font-mono-ff font-bold text-xs sm:text-sm" id="hud-streak">0</span>
-        </div>
-        <div id="hud-best-streak-wrap" class="flex items-center gap-1" title="Miglior serie consecutiva (Best Streak)">
-          <div class="h-3.5 sm:h-4 w-[1px]" style="background: var(--card-border);"></div>
-          <span class="text-xs sm:text-sm">🏅</span>
-          <span class="font-mono-ff font-bold text-xs sm:text-sm" id="hud-best-streak">0</span>
-        </div>
-        <div id="timer-badge" class="hidden items-center gap-1 font-mono-ff text-[11px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5 rounded-lg" style="background: var(--subtle-bg);">
-          <span>⏱️</span><span id="timer-val">60s</span>
-        </div>
-      </div>
-
-      <!-- Destra: Su mobile solo il logo cliccabile per le Impostazioni; su desktop tutte le icone -->
-      <div class="ff-card pointer-events-auto rounded-2xl px-1.5 sm:px-1.5 py-1 sm:py-1.5 flex items-center gap-0.5 sm:gap-1 ml-auto md:ml-0 order-2 md:order-3 shrink-0">
         <!-- Pulsante Mobile: solo logo -> apre Impostazioni -->
         <button id="btn-mobile-menu" type="button" class="sm:hidden w-8 h-8 rounded-xl flex items-center justify-center active:scale-95 transition" title="Apri Menu & Impostazioni">
           <img src="./icon.png" alt="Menu" class="w-6 h-6 rounded-lg object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
