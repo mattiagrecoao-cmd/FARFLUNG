@@ -27,38 +27,15 @@
 </head>
 <body>
   <!-- ========================================================================
-       1. PLANISFERO A SCHERMO INTERO, LOADER & TOOLTIP CURSORE
-       ======================================================================== -->
-  <main id="map-container" class="fixed inset-0 z-0 overflow-hidden">
-    <svg id="world-svg"></svg>
-
-    <div id="map-loader" class="fixed inset-0 z-40 flex items-center justify-center p-4" style="background: var(--ocean-bg);">
-      <div class="ff-card rounded-2xl p-6 max-w-xs w-full text-center space-y-3">
-        <img src="./icon.png" alt="FARFLUNG ∞" class="w-12 h-12 mx-auto rounded-2xl object-cover animate-bounce" onerror="this.style.display='none'; document.getElementById('loader-fallback-icon').classList.remove('hidden');">
-        <div id="loader-fallback-icon" class="hidden text-3xl animate-bounce">🧭</div>
-        <div class="font-serif-ff text-lg font-bold">FARFLUNG ∞</div>
-        <p id="loader-msg" class="text-xs leading-relaxed" style="color: var(--ink-secondary);">
-          Tracciamento di 197 stati, isole e rotte infinite...
-        </p>
-        <button id="btn-retry-map" type="button" class="hidden w-full py-2 rounded-xl ff-btn-primary text-xs font-bold">
-          Riprova Caricamento
-        </button>
-      </div>
-    </div>
-  </main>
-
-  <div id="map-tooltip" class="hidden ff-card rounded-xl px-2.5 py-1 text-xs font-bold shadow-md"></div>
-
-  <!-- ========================================================================
-       2. BARRA SUPERIORE (HUD RESPONSIVE + PULSANTE INSTALLA PWA)
+       2. BARRA SUPERIORE (HUD RESPONSIVE PULITA + PILLOLA PUNTEGGI COMPATTA)
        ======================================================================== -->
   <header class="fixed safe-top z-20 pointer-events-none">
     <div class="max-w-6xl mx-auto flex flex-wrap md:flex-nowrap items-center justify-between gap-1.5 sm:gap-2">
-      <!-- Sinistra: Logo + Modalità + Categoria -->
-      <div class="ff-card pointer-events-auto rounded-2xl px-2.5 sm:px-3 py-1.5 flex items-center gap-1.5 sm:gap-2 min-w-0 order-1">
-        <img src="./icon.png" alt="" class="w-5 h-5 rounded-md object-cover shrink-0" onerror="this.style.display='none';">
-        <span class="font-serif-ff font-extrabold text-xs sm:text-base tracking-tight shrink-0">FARFLUNG <span style="color: var(--accent-pin);">∞</span></span>
-        <button id="btn-mode-pill" class="text-[11px] font-bold px-2 py-0.5 rounded-lg shrink-0 hover:opacity-80 transition" style="background: var(--subtle-bg); color: var(--accent-forest);" title="Cambia modalità di gioco">
+      <!-- Sinistra: Logo (solo desktop) + Modalità + Categoria -->
+      <div class="ff-card pointer-events-auto rounded-2xl px-2 sm:px-3 py-1.5 flex items-center gap-1.5 sm:gap-2 min-w-0 order-1">
+        <img src="./icon.png" alt="" class="hidden sm:block w-5 h-5 rounded-md object-cover shrink-0" onerror="this.style.display='none';">
+        <span class="hidden sm:inline font-serif-ff font-extrabold text-base tracking-tight shrink-0">FARFLUNG <span style="color: var(--accent-pin);">∞</span></span>
+        <button id="btn-mode-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg shrink-0 hover:opacity-80 transition" style="background: var(--subtle-bg); color: var(--accent-forest);" title="Cambia modalità di gioco">
           5 Indizi
         </button>
         <button id="btn-cat-pill" class="text-[11px] font-bold px-2 py-0.5 rounded-lg border transition flex items-center gap-1 shrink-0" style="background: var(--card-paper); border-color: var(--card-border); color: var(--ink-primary);" title="Filtra categoria di indizi">
@@ -67,12 +44,35 @@
         </button>
       </div>
 
-      <!-- Centro: KM + Gemme + Streak + Best Streak + Timer (Riga 2 su mobile) -->
-      <div class="ff-card pointer-events-auto rounded-2xl px-2.5 sm:px-3 py-1 sm:py-1.5 flex items-center justify-center gap-2 sm:gap-3.5 w-full md:w-auto order-3 md:order-2">
-        <div class="flex items-center gap-1">
-          <span class="font-mono-ff font-bold text-xs sm:text-base" id="hud-km">0 km</span>
+      <!-- Centro: Pillola compatta con KM + Gemme + Streak + Best Streak + Timer -->
+      <div class="w-full md:w-auto flex justify-center order-3 md:order-2 pointer-events-none">
+        <div class="ff-card pointer-events-auto rounded-full px-3 sm:px-3.5 py-1 sm:py-1.5 inline-flex items-center justify-center gap-2 sm:gap-3.5">
+          <div class="flex items-center gap-1">
+            <span class="font-mono-ff font-bold text-xs sm:text-base" id="hud-km">0 km</span>
+          </div>
+          <div class="h-3.5 sm:h-4 w-[1px]" style="background: var(--card-border);"></div>
+          <div class="flex items-center gap-1" title="Gemme Farflung (risposte da 100 km)">
+            <span class="text-xs sm:text-sm">💎</span>
+            <span class="font-mono-ff font-bold text-xs sm:text-sm" id="hud-gems">0</span>
+          </div>
+          <div id="hud-streak-wrap" class="hidden items-center gap-1">
+            <div class="h-3.5 sm:h-4 w-[1px]" style="background: var(--card-border);"></div>
+            <span class="text-xs sm:text-sm">🔥</span>
+            <span class="font-mono-ff font-bold text-xs sm:text-sm" id="hud-streak">0</span>
+          </div>
+          <div id="hud-best-streak-wrap" class="flex items-center gap-1" title="Miglior serie consecutiva (Best Streak)">
+            <div class="h-3.5 sm:h-4 w-[1px]" style="background: var(--card-border);"></div>
+            <span class="text-xs sm:text-sm">🏅</span>
+            <span class="font-mono-ff font-bold text-xs sm:text-sm" id="hud-best-streak">0</span>
+          </div>
+          <div id="timer-badge" class="hidden items-center gap-1 font-mono-ff text-[11px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5 rounded-full" style="background: var(--subtle-bg);">
+            <span>⏱️</span><span id="timer-val">60s</span>
+          </div>
         </div>
-        <div class="h-3.5 sm:h-4 w-[1px]" style="background: var(--card-border);"></div>
+      </div>
+
+      <!-- Destra: Su mobile solo il logo cliccabile per le Impostazioni; su desktop tutte le icone -->
+      <div class="ff-card pointer-events-auto rounded-2xl px-1.5 py-1 sm:py-1.5 flex items-center gap-0.5 sm:gap-1 ml-auto md:ml-0 order-2 md:order-3 shrink-0">
         <div class="flex items-center gap-1" title="Gemme Farflung (risposte da 100 km)">
           <span class="text-xs sm:text-sm">💎</span>
           <span class="font-mono-ff font-bold text-xs sm:text-sm" id="hud-gems">0</span>
