@@ -1,3 +1,6 @@
+
+questo è il mio css, sistemalo aggiungendo questo:
+
 :root {
 --ocean-bg: #c6dce7;
 --ocean-grid: rgba(43, 76, 63, 0.08);
@@ -200,4 +203,191 @@ transition: opacity 0.1s ease;
 .modal-backdrop {
 background: rgba(16, 24, 22, 0.56);
 backdrop-filter: blur(4px);
+}
+Perfetto! Il tuo CSS ha già una buona struttura grafica. Ti aggiungo le modifiche per portare la pillola di km, diamanti e medaglie sulla stessa riga del logo e degli indizi, mantenendo lo stile attuale.
+
+1. Correggi questa parte
+Nel tuo CSS hai:
+
+{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+Deve essere:
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+2. Aggiungi questo blocco alla fine del CSS
+/* HEADER SUPERIORE - ALLINEAMENTO ORIZZONTALE */
+
+.safe-top {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: auto;
+}
+
+/* Barra logo e indizi */
+.top-header {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    gap: 8px;
+}
+
+/* Pillola statistiche: km, diamanti e medaglie */
+.stats-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: auto;
+    max-width: fit-content;
+    margin: 0;
+    padding: 12px 18px;
+    white-space: nowrap;
+}
+
+/* Adattamento smartphone */
+@media (max-width: 640px) {
+    .safe-top {
+        gap: 6px;
+        left: 10px;
+        right: 10px;
+    }
+
+    .top-header {
+        gap: 5px;
+    }
+
+    .stats-pill {
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+}
+
+3. Attenzione a un dettaglio importante
+Per funzionare, il contenitore del logo, degli indizi e delle statistiche deve essere organizzato correttamente anche nell'HTML.
+
+Mi serve quindi sapere una cosa: puoi incollarmi anche il tuo HTML oppure il codice React della barra superiore?
+
+Così posso sistemarti direttamente tutto il codice, senza dover indovinare i nomi delle classi, e ottenere esattamente il layout della tua immagine, con tutti gli elementi allineati sulla stessa riga.
+
+fammi un file unico
+Ho creato il file CSS unico, con tutto il tuo codice originale, le correzioni e le modifiche per allineare la barra delle statistiche a logo e indizi.
+
+farflung-styles.css
+
+Foglio di stile completo
+Pronto
+ Scarica il CSS completo⁠
+
+Attenzione: per ottenere l'allineamento effettivo, l'HTML deve contenere le classi .top-header e .stats-pill nella struttura corretta. Se mi mandi anche l'HTML, posso sistemare pure quello.
+
+
+farflung-styles.css
+Codice
+
+
+
+
+:root {
+    --ocean-bg: #c6dce7;
+    --ocean-grid: rgba(43, 76, 63, 0.08);
+    --land-fill: #f3ebd9;
+    --land-stroke: #b5a68e;
+    --land-hover: #e5d8bc;
+    --land-selected: #df9a7e;
+    --land-territory: #ebe2ce;
+    --card-bg: #fcf9f2;
+    --card-paper: #f6efe0;
+    --card-border: #dcd0ba;
+    --ink-primary: #1c2421;
+    --ink-secondary: #4e5a55;
+    --ink-muted: #7a8580;
+    --accent-pin: #c84b31;
+    --accent-forest: #2b4c3f;
+    --subtle-bg: #ebe2ce;
+}
+
+html.dark {
+    --ocean-bg: #13212c;
+    --ocean-grid: rgba(148, 184, 204, 0.08);
+    --land-fill: #24333d;
+    --land-stroke: #3f5361;
+    --land-hover: #2f4350;
+    --land-selected: #6e382e;
+    --land-territory: #1d2932;
+    --card-bg: #18232c;
+    --card-paper: #1f2d38;
+    --card-border: #314352;
+    --ink-primary: #f1ede4;
+    --ink-secondary: #c2bdb0;
+    --ink-muted: #8a969e;
+    --accent-pin: #e05a3e;
+    --accent-forest: #49876e;
+    --subtle-bg: #263642;
+}
+
+/* Reset globale */
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--ocean-bg);
+    color: var(--ink-primary);
+    font-family: 'Inter', sans-serif;
+    user-select: none;
+}
+
+.font-serif-ff {
+    font-family: 'Fraunces', Georgia, serif;
+}
+
+.font-mono-ff {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.ff-card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--card-border);
+    box-shadow: 0 10px 28px -6px rgba(24, 32, 28, 0.18),
+                0 2px 6px rgba(24, 32, 28, 0.08);
+}
+
+.ff-paper {
+    background: var(--card-paper);
+    border: 1px solid var(--card-border);
+}
+
+.ff-btn-primary {
+    background: var(--accent-pin);
+    color: #fffdf8;
+    transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
+}
+
+.ff-btn-primary:hover:not(:disabled) {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+}
+
+.ff-btn-primary:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.ff-btn-primary:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
 }
