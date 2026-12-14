@@ -763,10 +763,14 @@ const defaultStore = {
   prefs: { dark: false, sound: true, category: 'all', hideNames: false, hideBorders: false, timer: 0 }
 };
 
+function cloneDefaultStore() {
+  return JSON.parse(JSON.stringify(defaultStore));
+}
+
 function loadStore() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('farflung_inf_v6') || localStorage.getItem('farflung_inf_v5');
-    if (!raw) return structuredClone(defaultStore);
+    if (!raw) return cloneDefaultStore();
     const parsed = JSON.parse(raw);
     const mergedStats = {
       ...defaultStore.stats,
@@ -779,7 +783,7 @@ function loadStore() {
       }
     };
     return {
-      ...structuredClone(defaultStore),
+      ...cloneDefaultStore(),
       ...parsed,
       profile: { ...defaultStore.profile, ...(parsed.profile || {}) },
       prefs: { ...defaultStore.prefs, ...(parsed.prefs || {}) },
@@ -790,7 +794,7 @@ function loadStore() {
       found: parsed.found || {}
     };
   } catch {
-    return structuredClone(defaultStore);
+    return cloneDefaultStore();
   }
 }
 function saveStore() {
