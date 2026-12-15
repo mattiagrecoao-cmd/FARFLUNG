@@ -1,13 +1,15 @@
 /* ========================================================================
-   0. GESTIONE PWA (SERVICE WORKER & INSTALLAZIONE DA CHROME)
+   0. GESTIONE PWA (SERVICE WORKER & INSTALLAZIONE DA CHROME / GITHUB PAGES)
    ======================================================================== */
 let deferredInstallPrompt = null;
 
 function initPWA() {
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+  if (isHttp && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
+  const hudInstallBtn = document.getElementById('btn-install-app');
   const settingsInstallBtn = document.getElementById('btn-settings-install');
   const settingsInstallDesc = document.getElementById('settings-install-desc');
 
@@ -22,6 +24,10 @@ function initPWA() {
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
+    if (hudInstallBtn) {
+      hudInstallBtn.classList.remove('hidden');
+      hudInstallBtn.classList.add('flex');
+    }
     if (settingsInstallDesc) {
       settingsInstallDesc.textContent = 'Pronta per l’installazione diretta su Chrome!';
     }
@@ -29,6 +35,10 @@ function initPWA() {
 
   window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
+    if (hudInstallBtn) {
+      hudInstallBtn.classList.add('hidden');
+      hudInstallBtn.classList.remove('flex');
+    }
     if (settingsInstallBtn && settingsInstallDesc) {
       settingsInstallBtn.textContent = 'Installata ✓';
       settingsInstallBtn.disabled = true;
@@ -43,19 +53,21 @@ function initPWA() {
       const { outcome } = await deferredInstallPrompt.userChoice;
       if (outcome === 'accepted') {
         deferredInstallPrompt = null;
+        if (hudInstallBtn) {
+          hudInstallBtn.classList.add('hidden');
+          hudInstallBtn.classList.remove('flex');
+        }
       }
     } else if (settingsInstallDesc) {
       const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      const isFileProto = location.protocol === 'file:';
-      settingsInstallDesc.textContent = isFileProto
-        ? 'Per installare l’app come PWA da Chrome, aprila tramite un server locale (es. Live Server di VS Code) o pubblicandola online su HTTPS.'
-        : isIOS
-          ? 'Su iOS tocca Condividi ⬆️ e poi "Aggiungi alla schermata Home".'
-          : 'Apri il menu di Chrome (⋮) in alto a destra e seleziona "Installa app" o "Aggiungi a schermata Home".';
+      settingsInstallDesc.textContent = isIOS
+        ? 'Su iOS tocca Condividi ⬆️ e poi "Aggiungi alla schermata Home".'
+        : 'Apri il menu di Chrome (⋮) in alto a destra e seleziona "Installa app" o "Aggiungi a schermata Home".';
       document.getElementById('modal-settings').classList.remove('hidden');
     }
   };
 
+  if (hudInstallBtn) hudInstallBtn.addEventListener('click', triggerInstall);
   if (settingsInstallBtn) settingsInstallBtn.addEventListener('click', triggerInstall);
 }
 
@@ -329,7 +341,7 @@ const CONTINENT_WEIGHT = {
 };
 
 /* ========================================================================
-   2. CATALOGO MASSIVO DI INDIZI
+   2. CATALOGO ESTESO & MOTORE GENERATIVO DA 2.800+ INDIZI UNICI
    ======================================================================== */
 const CATEGORY_META = {
   all:     { label: 'Tutte',             icon: '🌍' },
@@ -341,192 +353,218 @@ const CATEGORY_META = {
 
 const BASE_CLUES = [
   // --- STRANE & CURIOSE (quirky) ---
-  { group:'quirky', cat:'🤯 Curiosità', text:'Ha zero fiumi permanenti sul proprio territorio', valid:['682','414','634','048','512','784','887','434','492','336','470','462','520','798','296','584','776','044','028'], why:'non possiede alcun corso d’acqua dolce permanente.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Non ha alcuna rete ferroviaria attiva', valid:['352','196','470','020','674','434','562','148','140','706','226','266','646','108','887','512','414','064','626','462','598','090','548','242','882','776','296','798','520','585','583','584','332','780','044','052','662','670','308','212','028','659','084','600','740','328'], why:'non dispone di ferrovie nazionali funzionanti.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Ha più pecore che abitanti umani', valid:['554','036','858','496','352','826','372','578','148','478'], why:'conta più ovini che cittadini residenti.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Il suo nome in italiano è composto da esattamente 4 lettere', valid:['156','192','242','364','368','418','466','512','604','768','148'], why:'si scrive con quattro lettere esatte.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Non ha un esercito permanente proprio', valid:['188','352','591','438','020','674','336','492','212','308','662','670','090','548','882','296','798','520','585','583','584','480'], why:'è uno stato sovrano privo di forze armate regolari.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Usa un fuso orario con scarto di 30 o 45 minuti rispetto a Greenwich', valid:['356','524','364','004','104','144','408','036','124','862'], why:'adotta un fuso orario frazionario da mezz’ora o tre quarti d’ora.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Ospita una base di lancio orbitale attiva per razzi spaziali', valid:['840','643','156','356','392','250','398','554','376','364','408','410','826','578'], why:'possiede uno spazioporto da cui partono razzi orbitali.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Ha un’enclave di un altro paese completamente al proprio interno', valid:['380','710','056','528','756','276','724','031','051','417','860','762','050','356','512','784'], why:'racchiude almeno un’enclave territoriale straniera.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'I pinguini vivono allo stato selvatico sulle sue coste', valid:['032','152','710','516','554','036','218'], why:'ospita colonie naturali di pinguini.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Usa l’Euro come valuta ufficiale o adottata', valid:['380','250','276','724','620','372','056','528','442','040','246','233','428','440','703','705','191','300','196','470','020','492','674','336','499','983','100'], why:'utilizza l’Euro.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Non ha alcun sito Patrimonio Mondiale UNESCO', valid:['064','096','108','174','262','226','624','328','430','462','492','520','670','678','694','706','728','748','626','776','780','798','887','659','308'], why:'non ha siti iscritti nella lista UNESCO.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'La sua capitale non è la città più popolosa del paese', valid:['036','076','124','156','356','840','792','756','554','710','504','566','834','384','120','204','084','068','218','104','586','398','784','674','438','470','583','585'], why:'ha una capitale più piccola della sua metropoli principale.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Non ha sbocchi sul mare ed è circondato solo da paesi anch’essi senza sbocchi sul mare', valid:['438','860'], why:'è uno dei due soli paesi al mondo doppiamente senza sbocco sul mare.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Il punto più alto del paese non supera i 10 metri sul livello del mare', valid:['462','798','584'], why:'è composto esclusivamente da atolli corallini bassissimi.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Guida sul lato sinistro della strada pur non avendo mai fatto parte dell’Impero Britannico', valid:['392','764','360','626','740','508','524','064'], why:'circola a sinistra senza eredità coloniale britannica.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'È stato tra i primi paesi al mondo a concedere il diritto di voto alle donne a livello nazionale', valid:['554','036','246','578','208','352'], why:'è stato tra i pionieri assoluti del suffragio femminile.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'La sua popolazione è inferiore a 100.000 abitanti', valid:['336','520','798','585','674','438','492','659','584','212','020','028','690','670','308','583','776','296'], why:'ha meno di centomila residenti.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Condivide un’isola con almeno un altro stato sovrano', valid:['372','826','332','214','360','458','096','598','626','196','380','674','336','250','528'], why:'divide un’isola con un altro paese sovrano.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Il suo nome ufficiale inizia con "San", "Saint", "Santa" o "São"', valid:['674','659','662','670','678'], why:'porta il nome di un santo nel titolo dello stato.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Possiede più fusi orari sul proprio territorio nazionale', valid:['250','840','643','826','036','124','208','076','484','360','296','152','218','180','398','496','583','554','620','724','528'], why:'si estende su più di un fuso orario.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'È completamente circondato da un unico altro paese', valid:['674','336','426'], why:'è un’enclave sovrana circondata da un solo stato.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Misura la felicità nazionale lorda come indicatore ufficiale di governo', valid:['064'], why:'adotta ufficialmente la Felicità Interna Lorda.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Ha più laghi di tutto il resto del mondo messo insieme', valid:['124'], why:'ospita oltre il 60% dei laghi naturali della Terra.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Non ha alcun ristorante McDonald’s sul proprio territorio', valid:['352','068','807','499','008','364','408','116','418','104','524','064','462','496','762','795','860','417','051','887','760','004','729','728','232','706','231','404','834','800','646','108','180','178','266','226','120','140','148','562','466','854','324','624','694','430','384','288','768','204','566','024','516','072','716','894','454','508','450','690','174','132','678','270','478','434','012','788','332','084','052','212','308','659','662','670','598','090','548','296','798','520','585','583','584','776'], why:'non ospita punti vendita McDonald’s.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Non ha alcun semaforo stradale in tutto il paese', valid:['064','520','798','584','583','585','296','336','674'], why:'regola il traffico senza semafori.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'La sua superficie totale è inferiore a 50 chilometri quadrati', valid:['336','492','520','798','674'], why:'rientra tra i cinque stati più piccoli del mondo.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Ospita orsi polari allo stato selvatico sul proprio territorio', valid:['124','840','643','578','208'], why:'comprende terre artiche abitate dall’orso polare.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'I lemuri vivono esclusivamente qui allo stato selvatico', valid:['450','174'], why:'è l’habitat naturale esclusivo dei lemuri.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'I canguri e i koala vivono allo stato selvatico sul suo territorio', valid:['036','598'], why:'ospita marsupiali nativi come canguri o canguri arboricoli.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Il drago di Komodo vive allo stato selvatico sulle sue isole', valid:['360'], why:'ospita le isole di Komodo, Rinca e Flores.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'I panda giganti vivono allo stato selvatico sulle sue montagne', valid:['156'], why:'è l’unico paese in cui vive il panda gigante in natura.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Le tigri e i leoni vivono entrambi allo stato selvatico in questo paese', valid:['356'], why:'è l’unico paese al mondo ad avere sia tigri che leoni selvatici.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Possiede un’exclave separata dal resto del territorio nazionale', valid:['643','840','031','024','096','512','784','191','276','756','380','724','056','528','417','860','762','626'], why:'ha almeno un lembo di territorio staccato dal corpo principale.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Ha un’isola all’interno di un lago che a sua volta si trova su un’isola', valid:['608','124','246','360'], why:'presenta il fenomeno geografico delle isole ricorsive nei laghi.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Il suo nome in italiano contiene una lettera accentata', valid:['604','332','204','678'], why:'ha un accento grafico nella forma italiana.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Non ha mai avuto un colpo di stato né una guerra civile dal 1950', valid:['756','752','578','246','208','352','372','826','528','056','442','040','276','380','124','840','036','554','392','702','188','072','480','052'], why:'ha mantenuto continuità costituzionale dal secondo dopoguerra.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Ha un’età media della popolazione inferiore ai 18 anni', valid:['562','148','466','800','024','180','108','508','894','706'], why:'ha una delle popolazioni più giovani del pianeta.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'La sua capitale si trova esattamente lungo un grande fiume che segna il confine con un altro stato', valid:['178','180','703','040','348','688','140','148','120','600','032','858','860','795'], why:'ha una capitale fluviale di frontiera.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Ha abolito completamente la pena di morte e non ha ergastolo senza condizionale', valid:['578','620','724','191','705','688','070','499','020','674','336','352','188','170','218','862','068','076','858','132','678','508','024','626'], why:'prevede un tetto massimo di pena detentiva.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Ha il consumo pro capite di caffè più alto al mondo (oltre 8 kg l’anno per persona)', valid:['246','578','352','208','528','752','756','056','442','124'], why:'guida la classifica mondiale dei bevitori di caffè.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Ha vinto l’Eurovision Song Contest almeno due volte', valid:['372','752','250','442','528','826','376','756','380','208','578','804','040'], why:'ha trionfato più volte all’Eurovision.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Il suo inno nazionale non ha alcun testo ufficiale (è solo strumentale)', valid:['724','070','674','983'], why:'ha un inno esclusivamente musicale senza parole.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Ha cambiato ufficialmente il nome del paese negli ultimi 40 anni', valid:['807','748','203','104','132','180','626','499','688'], why:'ha adottato una nuova denominazione ufficiale recente.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Ha spostato la propria capitale in una città nuova o diversa negli ultimi 70 anni', valid:['076','586','566','834','384','398','104','084','585','108','454','360'], why:'ha trasferito la sede del governo in una nuova capitale.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Possiede un’isola vulcanica nata dal mare in epoca moderna o recentissima', valid:['352','392','776','380','620','218','360','608'], why:'ha isole vulcaniche di formazione recente.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Ospita un lago rosa naturale noto nel mondo', valid:['036','686','484','724','031','124','834'], why:'possiede celebri laghi dalle acque rosa.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Ha una delle ferrovie più alte del mondo (oltre 4.000 metri di quota)', valid:['156','604','068','032','152','218'], why:'ha tratti ferroviari che superano i 4.000 metri.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'La sua capitale è l’unica capitale al mondo a non avere un proprio aeroporto entro i confini nazionali', valid:['020','438','492','674','336'], why:'è un microstato europeo privo di aeroporto.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Ha più biciclette che abitanti', valid:['528','208','276','752','246','578','756','392','156'], why:'ha un parco biciclette superiore alla popolazione.' },
-  { group:'quirky', cat:'🤯 Curiosità', text:'Ha una città divisa esattamente a metà da un confine internazionale', valid:['380','705','756','276','250','056','528','616','203','840','484','076','858','196','233','428'], why:'ha centri urbani attraversati direttamente da una frontiera.' },
+  { group:'quirky', topic:'no_rivers', cat:'🤯 Curiosità', text:'Ha zero fiumi permanenti sul proprio territorio', valid:['682','414','634','048','512','784','887','434','492','336','470','462','520','798','296','584','776','044','028'], why:'non possiede alcun corso d’acqua dolce permanente.' },
+  { group:'quirky', topic:'no_trains', cat:'🤯 Curiosità', text:'Non ha alcuna rete ferroviaria attiva', valid:['352','196','470','020','674','434','562','148','140','706','226','266','646','108','887','512','414','064','626','462','598','090','548','242','882','776','296','798','520','585','583','584','332','780','044','052','662','670','308','212','028','659','084','600','740','328'], why:'non dispone di ferrovie nazionali funzionanti.' },
+  { group:'quirky', topic:'sheep', cat:'🤯 Curiosità', text:'Ha più pecore che abitanti umani', valid:['554','036','858','496','352','826','372','578','148','478'], why:'conta più ovini che cittadini residenti.' },
+  { group:'quirky', topic:'no_army', cat:'🤯 Curiosità', text:'Non ha un esercito permanente proprio', valid:['188','352','591','438','020','674','336','492','212','308','662','670','090','548','882','296','798','520','585','583','584','480'], why:'è uno stato sovrano privo di forze armate regolari.' },
+  { group:'quirky', topic:'half_timezone', cat:'🤯 Curiosità', text:'Usa un fuso orario con scarto di 30 o 45 minuti rispetto a Greenwich', valid:['356','524','364','004','104','144','408','036','124','862'], why:'adotta un fuso orario frazionario da mezz’ora o tre quarti d’ora.' },
+  { group:'quirky', topic:'spaceport', cat:'🤯 Curiosità', text:'Ospita una base di lancio orbitale attiva per razzi spaziali', valid:['840','643','156','356','392','250','398','554','376','364','408','410','826','578'], why:'possiede uno spazioporto da cui partono razzi orbitali.' },
+  { group:'quirky', topic:'enclave_inside', cat:'🤯 Curiosità', text:'Racchiude completamente al proprio interno il territorio di un altro stato', valid:['380','710','056','528','756','276','724','031','051','417','860','762','050','356','512','784'], why:'contiene almeno un’enclave straniera.' },
+  { group:'quirky', topic:'penguins', cat:'🤯 Curiosità', text:'I pinguini vivono allo stato selvatico sulle sue coste', valid:['032','152','710','516','554','036','218'], why:'ospita colonie naturali di pinguini.' },
+  { group:'quirky', topic:'no_unesco', cat:'🤯 Curiosità', text:'Non ha alcun sito Patrimonio Mondiale UNESCO', valid:['064','096','108','174','262','226','624','328','430','462','492','520','670','678','694','706','728','748','626','776','780','798','887','659','308'], why:'non ha siti iscritti nella lista UNESCO.' },
+  { group:'quirky', topic:'capital_smaller', cat:'🤯 Curiosità', text:'La sua capitale non è la città più popolosa del paese', valid:['036','076','124','156','356','840','792','756','554','710','504','566','834','384','120','204','084','068','218','104','586','398','784','674','438','470','583','585'], why:'ha una capitale più piccola della sua metropoli principale.' },
+  { group:'quirky', topic:'doubly_landlocked', cat:'🤯 Curiosità', text:'È doppiamente senza sbocco sul mare (circondato solo da paesi senza sbocco sul mare)', valid:['438','860'], why:'è uno dei due soli paesi al mondo doppiamente senza sbocco sul mare.' },
+  { group:'quirky', topic:'low_elevation', cat:'🤯 Curiosità', text:'Il suo punto più alto non supera i 10 metri sul livello del mare', valid:['462','798','584'], why:'è composto esclusivamente da atolli corallini bassissimi.' },
+  { group:'quirky', topic:'drive_left_non_uk', cat:'🤯 Curiosità', text:'Guida a sinistra pur non avendo mai fatto parte dell’Impero Britannico', valid:['392','764','360','626','740','508','524','064'], why:'circola a sinistra senza eredità coloniale britannica.' },
+  { group:'quirky', topic:'womens_suffrage', cat:'🤯 Curiosità', text:'È stato tra i primi sei paesi al mondo a concedere il voto alle donne a livello nazionale', valid:['554','036','246','578','208','352'], why:'è stato tra i pionieri assoluti del suffragio femminile.' },
+  { group:'quirky', topic:'tiny_pop', cat:'🤯 Curiosità', text:'Ha meno di 100.000 abitanti in totale', valid:['336','520','798','585','674','438','492','659','584','212','020','028','690','670','308','583','776','296'], why:'ha una popolazione inferiore a centomila residenti.' },
+  { group:'quirky', topic:'shared_island', cat:'🤯 Curiosità', text:'Condivide un’isola con almeno un altro stato sovrano', valid:['372','826','332','214','360','458','096','598','626','196','380','674','336','250','528'], why:'divide un’isola con un altro paese.' },
+  { group:'quirky', topic:'multi_timezone', cat:'🤯 Curiosità', text:'Si estende su più fusi orari diversi', valid:['250','840','643','826','036','124','208','076','484','360','296','152','218','180','398','496','583','554','620','724','528'], why:'copre più di un fuso orario.' },
+  { group:'quirky', topic:'surrounded_by_one', cat:'🤯 Curiosità', text:'È completamente circondato da un unico altro paese', valid:['674','336','426'], why:'è un’enclave sovrana circondata da un solo stato.' },
+  { group:'quirky', topic:'gross_happiness', cat:'🤯 Curiosità', text:'Misura ufficialmente la Felicità Interna Lorda al posto del solo PIL', valid:['064'], why:'adotta la Felicità Interna Lorda come indice di benessere.' },
+  { group:'quirky', topic:'most_lakes', cat:'🤯 Curiosità', text:'Ospita da solo più laghi di tutto il resto del mondo messo insieme', valid:['124'], why:'contiene oltre il 60% dei laghi naturali della Terra.' },
+  { group:'quirky', topic:'no_mcdonalds', cat:'🤯 Curiosità', text:'Non ha alcun ristorante McDonald’s sul proprio territorio', valid:['352','068','807','499','008','364','408','116','418','104','524','064','462','496','762','795','860','417','051','887','760','004','729','728','232','706','231','404','834','800','646','108','180','178','266','226','120','140','148','562','466','854','324','624','694','430','384','288','768','204','566','024','516','072','716','894','454','508','450','690','174','132','678','270','478','434','012','788','332','084','052','212','308','659','662','670','598','090','548','296','798','520','585','583','584','776'], why:'non ospita alcun punto vendita McDonald’s.' },
+  { group:'quirky', topic:'no_traffic_lights', cat:'🤯 Curiosità', text:'Non ha alcun semaforo stradale in tutto il paese', valid:['064','520','798','584','583','585','296','336','674'], why:'regola la circolazione senza semafori.' },
+  { group:'quirky', topic:'under_50km2', cat:'🤯 Curiosità', text:'Ha una superficie totale inferiore a 50 chilometri quadrati', valid:['336','492','520','798','674'], why:'è uno dei cinque stati più piccoli della Terra.' },
+  { group:'quirky', topic:'polar_bears', cat:'🤯 Curiosità', text:'Ospita orsi polari allo stato selvatico', valid:['124','840','643','578','208'], why:'comprende regioni artiche abitate dall’orso polare.' },
+  { group:'quirky', topic:'lemurs', cat:'🤯 Curiosità', text:'I lemuri vivono esclusivamente qui allo stato selvatico', valid:['450','174'], why:'è l’habitat naturale esclusivo dei lemuri.' },
+  { group:'quirky', topic:'kangaroos', cat:'🤯 Curiosità', text:'I canguri vivono allo stato selvatico sul suo territorio', valid:['036','598'], why:'ospita canguri o canguri arboricoli nativi.' },
+  { group:'quirky', topic:'komodo', cat:'🤯 Curiosità', text:'Il drago di Komodo vive allo stato selvatico sulle sue isole', valid:['360'], why:'ospita le isole di Komodo e Rinca.' },
+  { group:'quirky', topic:'pandas', cat:'🤯 Curiosità', text:'I panda giganti vivono allo stato selvatico sulle sue montagne', valid:['156'], why:'è l’unico paese in cui vive il panda gigante in natura.' },
+  { group:'quirky', topic:'tigers_and_lions', cat:'🤯 Curiosità', text:'Ospita sia tigri che leoni allo stato selvatico', valid:['356'], why:'è l’unico paese al mondo ad avere in natura sia tigri che leoni.' },
+  { group:'quirky', topic:'has_exclave', cat:'🤯 Curiosità', text:'Possiede un’exclave staccata dal resto del territorio nazionale', valid:['643','840','031','024','096','512','784','191','276','756','380','724','056','528','417','860','762','626'], why:'ha una porzione di territorio separata dal corpo principale.' },
+  { group:'quirky', topic:'recursive_island', cat:'🤯 Curiosità', text:'Ha un’isola dentro un lago che si trova a sua volta su un’isola', valid:['608','124','246','360'], why:'presenta isole lacustri ricorsive.' },
+  { group:'quirky', topic:'young_pop', cat:'🤯 Curiosità', text:'L’età media della sua popolazione è inferiore ai 18 anni', valid:['562','148','466','800','024','180','108','508','894','706'], why:'ha una popolazione giovanissima.' },
+  { group:'quirky', topic:'border_river_capital', cat:'🤯 Curiosità', text:'La sua capitale sorge lungo un fiume che segna direttamente il confine di stato', valid:['178','180','703','040','348','688','140','148','120','600','032','858','860','795'], why:'ha una capitale fluviale di frontiera.' },
+  { group:'quirky', topic:'coffee_drinkers', cat:'🤯 Curiosità', text:'È tra i primi paesi al mondo per consumo pro capite di caffè', valid:['246','578','352','208','528','752','756','056','442','124'], why:'guida la classifica mondiale dei consumatori di caffè.' },
+  { group:'quirky', topic:'instrumental_anthem', cat:'🤯 Curiosità', text:'Il suo inno nazionale è esclusivamente strumentale (senza testo ufficiale)', valid:['724','070','674','983'], why:'ha un inno privo di parole ufficiali.' },
+  { group:'quirky', topic:'moved_capital', cat:'🤯 Curiosità', text:'Ha spostato la propria capitale in una nuova città negli ultimi 70 anni', valid:['076','586','566','834','384','398','104','084','585','108','454','360'], why:'ha trasferito la sede del governo in una nuova capitale.' },
+  { group:'quirky', topic:'pink_lakes', cat:'🤯 Curiosità', text:'Ospita un celebre lago naturale dalle acque rosa', valid:['036','686','484','724','031','124','834'], why:'possiede laghi naturalmente colorati di rosa.' },
+  { group:'quirky', topic:'no_airport_capital', cat:'🤯 Curiosità', text:'Non ha alcun aeroporto entro i propri confini nazionali', valid:['020','438','492','674','336'], why:'è un microstato europeo privo di aeroporto.' },
+  { group:'quirky', topic:'more_bikes', cat:'🤯 Curiosità', text:'Conta più biciclette che abitanti', valid:['528','208','276','752','246','578','756','392','156'], why:'ha un numero di biciclette superiore alla popolazione.' },
+  { group:'quirky', topic:'divided_city', cat:'🤯 Curiosità', text:'Ha una città attraversata esattamente a metà da un confine internazionale', valid:['380','705','756','276','250','056','528','616','203','840','484','076','858','196','233','428'], why:'ha un centro urbano diviso da una frontiera.' },
+  { group:'quirky', topic:'name_4_letters', cat:'🤯 Curiosità', text:'Il suo nome in italiano si scrive con esattamente 4 lettere', valid:['156','192','242','364','368','418','466','512','604','768','148'], why:'è formato da quattro lettere.' },
+  { group:'quirky', topic:'saint_name', cat:'🤯 Curiosità', text:'Il suo nome ufficiale inizia con "San", "Saint", "Santa" o "São"', valid:['674','659','662','670','678'], why:'porta il nome di un santo.' },
+  { group:'quirky', topic:'same_first_last', cat:'🤯 Curiosità', text:'Il suo nome in italiano inizia e finisce con la stessa lettera', valid:['020','012','024','032','051','036','040','232','233','231','356','360','372','352','380','512'], why:'inizia e termina con la medesima lettera.' },
+  { group:'quirky', topic:'no_colonies_ever', cat:'🤯 Curiosità', text:'Non è mai stato colonizzato da una potenza europea in epoca moderna', valid:['392','764','410','408','430','231','364','792','682','524','064','496','156','004'], why:'ha conservato l’indipendenza dalle potenze coloniali europee.' },
+  { group:'quirky', topic:'changed_name', cat:'🤯 Curiosità', text:'Ha cambiato ufficialmente il nome dello stato negli ultimi 40 anni', valid:['807','748','203','104','132','180','626','499','688'], why:'ha adottato una nuova denominazione ufficiale.' },
+  { group:'quirky', topic:'new_volcanic_island', cat:'🤯 Curiosità', text:'Possiede un’isola vulcanica emersa dal mare in epoca recente', valid:['352','392','776','380','620','218','360','608'], why:'ha isole vulcaniche di formazione recentissima.' },
+  { group:'quirky', topic:'high_railway', cat:'🤯 Curiosità', text:'Ospita una ferrovia che supera i 4.000 metri di altitudine', valid:['156','604','068','032','152','218'], why:'possiede linee ferroviarie d’alta quota oltre i 4.000 metri.' },
+  { group:'quirky', topic:'argan_oil', cat:'🤯 Curiosità', text:'È l’unico luogo al mondo in cui cresce spontaneamente l’albero di argan', valid:['504'], why:'è la patria esclusiva dell’olio di argan.' },
+  { group:'quirky', topic:'kiwi_bird', cat:'🤯 Curiosità', text:'Il kiwi (uccello incapace di volare) è endemico delle sue foreste', valid:['554'], why:'è l’unico habitat naturale dell’uccello kiwi.' },
+  { group:'quirky', topic:'platypus', cat:'🤯 Curiosità', text:'L’ornitorinco vive allo stato selvatico nei suoi corsi d’acqua', valid:['036'], why:'è l’unico paese in cui vive l’ornitorinco.' },
+  { group:'quirky', topic:'sloths', cat:'🤯 Curiosità', text:'I bradipi vivono allo stato selvatico nelle sue foreste', valid:['076','170','188','218','328','340','558','591','604','740','862'], why:'ospita bradipi nelle foreste tropicali.' },
+  { group:'quirky', topic:'camel_racing', cat:'🤯 Curiosità', text:'Le corse dei cammelli sono uno sport tradizionale molto seguito', valid:['784','634','682','512','414','048','400','818'], why:'ha una forte tradizione nelle corse con i dromedari.' },
+  { group:'quirky', topic:'sauna_culture', cat:'🤯 Curiosità', text:'Ha quasi tante saune quante automobili o famiglie nel paese', valid:['246','233','752'], why:'ha nella sauna un’istituzione culturale quotidiana.' },
+  { group:'quirky', topic:'polders', cat:'🤯 Curiosità', text:'Circa un quarto del suo territorio si trova sotto il livello del mare', valid:['528'], why:'ha strappato al mare vaste terre tramite polder e dighe.' },
+  { group:'quirky', topic:'shinkansen', cat:'🤯 Curiosità', text:'È celebre per i treni proiettile Shinkansen', valid:['392'], why:'è la patria dei treni Shinkansen.' },
+  { group:'quirky', topic:'bunkers_100', cat:'🤯 Curiosità', text:'Possiede rifugi antiatomici per oltre il 100% della propria popolazione', valid:['756'], why:'dispone di bunker civili per l’intera popolazione.' },
+  { group:'quirky', topic:'cheetah_fastest', cat:'🤯 Curiosità', text:'Ospita la più grande popolazione selvatica al mondo di ghepardi', valid:['516','072','710','404','834'], why:'è il principale rifugio mondiale del ghepardo.' },
+  { group:'quirky', topic:'orangutan', cat:'🤯 Curiosità', text:'Gli oranghi vivono allo stato selvatico nelle sue foreste pluviali', valid:['360','458'], why:'ospita le isole di Borneo e Sumatra.' },
+  { group:'quirky', topic:'galapagos_tortoise', cat:'🤯 Curiosità', text:'Ospita tartarughe giganti allo stato selvatico', valid:['218','690'], why:'custodisce le Galápagos o l’atollo di Aldabra.' },
 
   // --- BANDIERE & SIMBOLI (flags) ---
-  { group:'flags', cat:'🚩 Bandiere', text:'La sua bandiera nazionale non ha forma rettangolare', valid:['524','756','336'], why:'ha una bandiera quadrata o a doppio pennone.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'La sua bandiera contiene il colore viola', valid:['212','558','222','068','724'], why:'include una sfumatura di viola nel disegno ufficiale.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'Raffigura un’arma da fuoco, una spada o una lancia sulla bandiera', valid:['508','024','682','512','320','332','404','748','144'], why:'mostra un’arma sul vessillo nazionale.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'Raffigura un albero o una foglia ben riconoscibile sulla bandiera', valid:['124','422','226','084','332','242','308'], why:'ha un simbolo arboreo o botanico centrale.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'Raffigura un uccello sulla propria bandiera nazionale', valid:['484','320','800','212','218','894','716','598','296','818','498','499','008','398','170','068'], why:'presenta un uccello sulla bandiera.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'La sua bandiera mostra la mappa geografica del paese stesso', valid:['196','983'], why:'raffigura la silhouette del proprio territorio.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'Ha la Union Jack britannica nel cantone della bandiera', valid:['036','554','242','798'], why:'mantiene la Union Jack nel riquadro superiore sinistro.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'La sua bandiera include una luna crescente e una o più stelle', valid:['792','586','012','788','458','702','031','795','860','478','174','462','434','096','524'], why:'combina mezzaluna e stelle nel vessillo.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'La sua bandiera è composta unicamente da due colori', valid:['616','492','360','392','246','752','208','756','040','804','300','376','682','706','585','583','776','096','504','704','156','792','788','012','050','398','417','428','008','470','268'], why:'utilizza esclusivamente due colori.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'La sua bandiera ha una croce scandinava decentrata verso l’asta', valid:['208','578','752','246','352'], why:'adotta la classica croce nordica.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'La sua bandiera raffigura un sole con raggi', valid:['032','858','392','608','158','524','496','398','417','807','646','516','584','296','028','332','188','218','170','862','068'], why:'include il disco solare nel disegno.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'La sua bandiera mostra una costellazione astronomica reale', valid:['036','554','076','598','882'], why:'raffigura la Croce del Sud o altre costellazioni.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'La sua bandiera presenta un drago mitologico', valid:['064','470'], why:'mostra un drago.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'Ha un testo scritto o un motto leggibile sulla bandiera nazionale', valid:['682','364','368','076','004','084','214','222','320','332','558','600','674','724','470','096'], why:'include parole o iscrizioni ufficiali sul vessillo.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'La sua bandiera è un tricolore verticale (tre bande verticali)', valid:['380','250','372','056','642','498','020','148','466','324','686','384','120','566','484','320','604','052','670','496'], why:'ha tre fasce verticali affiancate.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'La sua bandiera ha il fronte diverso dal retro', valid:['600','682'], why:'presenta un disegno differente sui due lati.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'La sua bandiera non contiene né il rosso, né il bianco, né il blu', valid:['388','478'], why:'usa solo verde, giallo e nero o verde e giallo.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'La sua bandiera ha una banda diagonale o una croce di Sant’Andrea (a X)', valid:['388','826','268','108','780','516','178','180','834','090','584','659','096','064','626','328','070'], why:'presenta linee diagonali o decussate.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'Raffigura una corona reale sulla propria bandiera', valid:['724','688','499','438','674','336','748'], why:'include una corona araldica nel disegno.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'Raffigura un libro aperto o una pergamena sulla bandiera', valid:['508','214','222','320','332','004','068'], why:'mostra un libro aperto come simbolo di istruzione o legge.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'Raffigura un leone o un felino sulla bandiera', valid:['144','499','724','242','328','748'], why:'mostra un leone nel vessillo.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'Raffigura una stella a 6 o 7 punte sulla bandiera', valid:['376','400','036','108','226','705','191','524','212','308'], why:'ha almeno una stella a sei o sette punte.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'La sua bandiera ha esattamente 50 stelle', valid:['840'], why:'porta una stella per ciascuno dei 50 stati federati.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'Raffigura un edificio o un monumento architettonico sulla bandiera', valid:['116','004','724','674','336','470'], why:'raffigura un tempio, un castello, una moschea o una torre.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'La sua bandiera raffigura una croce (non scandinava)', valid:['756','826','268','300','470','776','108','388','212','214'], why:'ha una croce centrale o diagonale nel disegno.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'La sua bandiera ha cinque o più colori distinti', valid:['710','140','690','728','508','716','516','404','800','232','174','480','212','084','320','222','558','068','218','484','670','308','028'], why:'combina almeno cinque colori ufficiali.' },
-  { group:'flags', cat:'🚩 Bandiere', text:'La sua bandiera ha strisce orizzontali bianche e rosse o bianche e blu', valid:['840','458','300','858','032','340','222','558','188','192','616','040','360','492','428','764','528','442','191','688','643','703','705'], why:'presenta fasce orizzontali alternate con il bianco.' },
+  { group:'flags', topic:'flag_shape', cat:'🚩 Bandiere', text:'La sua bandiera nazionale non ha forma rettangolare', valid:['524','756','336'], why:'ha una bandiera quadrata o a doppio pennone.' },
+  { group:'flags', topic:'flag_purple', cat:'🚩 Bandiere', text:'La sua bandiera contiene il colore viola', valid:['212','558','222','068','724'], why:'include una sfumatura di viola nel disegno ufficiale.' },
+  { group:'flags', topic:'flag_weapons', cat:'🚩 Bandiere', text:'Raffigura un’arma da fuoco, una spada o una lancia sulla bandiera', valid:['508','024','682','512','320','332','404','748','144'], why:'mostra un’arma sul vessillo nazionale.' },
+  { group:'flags', topic:'flag_tree', cat:'🚩 Bandiere', text:'Raffigura un albero o una foglia ben riconoscibile sulla bandiera', valid:['124','422','226','084','332','242','308'], why:'ha un simbolo arboreo o botanico centrale.' },
+  { group:'flags', topic:'flag_bird', cat:'🚩 Bandiere', text:'Raffigura un uccello sulla propria bandiera nazionale', valid:['484','320','800','212','218','894','716','598','296','818','498','499','008','398','170','068'], why:'presenta un uccello sulla bandiera.' },
+  { group:'flags', topic:'flag_map', cat:'🚩 Bandiere', text:'La sua bandiera mostra la sagoma geografica del paese stesso', valid:['196','983'], why:'raffigura la silhouette del proprio territorio.' },
+  { group:'flags', topic:'flag_union_jack', cat:'🚩 Bandiere', text:'Ha la Union Jack britannica nell’angolo della bandiera', valid:['036','554','242','798'], why:'mantiene la Union Jack nel cantone.' },
+  { group:'flags', topic:'flag_crescent', cat:'🚩 Bandiere', text:'La sua bandiera include una luna crescente e una o più stelle', valid:['792','586','012','788','458','702','031','795','860','478','174','462','434','096','524'], why:'combina mezzaluna e stelle nel vessillo.' },
+  { group:'flags', topic:'flag_two_colors', cat:'🚩 Bandiere', text:'La sua bandiera è composta unicamente da due colori', valid:['616','492','360','392','246','752','208','756','040','804','300','376','682','706','585','583','776','096','504','704','156','792','788','012','050','398','417','428','008','470','268'], why:'utilizza esclusivamente due colori.' },
+  { group:'flags', topic:'flag_nordic_cross', cat:'🚩 Bandiere', text:'La sua bandiera ha una croce scandinava decentrata verso l’asta', valid:['208','578','752','246','352'], why:'adotta la classica croce nordica.' },
+  { group:'flags', topic:'flag_sun', cat:'🚩 Bandiere', text:'La sua bandiera raffigura un sole con raggi', valid:['032','858','392','608','158','524','496','398','417','807','646','516','584','296','028','332','188','218','170','862','068'], why:'include il disco solare nel disegno.' },
+  { group:'flags', topic:'flag_constellation', cat:'🚩 Bandiere', text:'La sua bandiera mostra una costellazione astronomica reale', valid:['036','554','076','598','882'], why:'raffigura la Croce del Sud o altre costellazioni.' },
+  { group:'flags', topic:'flag_dragon', cat:'🚩 Bandiere', text:'La sua bandiera presenta un drago mitologico', valid:['064','470'], why:'mostra un drago.' },
+  { group:'flags', topic:'flag_text', cat:'🚩 Bandiere', text:'Ha un testo scritto o un motto leggibile sulla bandiera nazionale', valid:['682','364','368','076','004','084','214','222','320','332','558','600','674','724','470','096'], why:'include parole o iscrizioni ufficiali sul vessillo.' },
+  { group:'flags', topic:'flag_vertical_tricolor', cat:'🚩 Bandiere', text:'La sua bandiera è un tricolore a tre bande verticali', valid:['380','250','372','056','642','498','020','148','466','324','686','384','120','566','484','320','604','052','670','496'], why:'ha tre fasce verticali affiancate.' },
+  { group:'flags', topic:'flag_two_sided', cat:'🚩 Bandiere', text:'La sua bandiera ha il fronte diverso dal retro', valid:['600','682'], why:'presenta un disegno differente sui due lati.' },
+  { group:'flags', topic:'flag_no_rwb', cat:'🚩 Bandiere', text:'La sua bandiera non contiene né il rosso, né il bianco, né il blu', valid:['388','478'], why:'usa solo verde, giallo e nero o verde e giallo.' },
+  { group:'flags', topic:'flag_diagonal', cat:'🚩 Bandiere', text:'La sua bandiera ha una banda diagonale o una croce a X', valid:['388','826','268','108','780','516','178','180','834','090','584','659','096','064','626','328','070'], why:'presenta linee diagonali.' },
+  { group:'flags', topic:'flag_crown', cat:'🚩 Bandiere', text:'Raffigura una corona reale sulla propria bandiera', valid:['724','688','499','438','674','336','748'], why:'include una corona araldica nel disegno.' },
+  { group:'flags', topic:'flag_book', cat:'🚩 Bandiere', text:'Raffigura un libro aperto sulla bandiera', valid:['508','214','222','320','332','004','068'], why:'mostra un libro aperto nel vessillo.' },
+  { group:'flags', topic:'flag_lion', cat:'🚩 Bandiere', text:'Raffigura un leone sulla bandiera', valid:['144','499','724','242','328','748'], why:'mostra un leone nel vessillo.' },
+  { group:'flags', topic:'flag_6_7_star', cat:'🚩 Bandiere', text:'Raffigura una stella a 6 o 7 punte sulla bandiera', valid:['376','400','036','108','226','705','191','524','212','308'], why:'ha almeno una stella a sei o sette punte.' },
+  { group:'flags', topic:'flag_50_stars', cat:'🚩 Bandiere', text:'La sua bandiera ha esattamente 50 stelle', valid:['840'], why:'porta una stella per ciascuno dei 50 stati federati.' },
+  { group:'flags', topic:'flag_building', cat:'🚩 Bandiere', text:'Raffigura un edificio o un monumento sulla bandiera', valid:['116','004','724','674','336','470'], why:'raffigura un tempio, un castello o una torre.' },
+  { group:'flags', topic:'flag_chevron', cat:'🚩 Bandiere', text:'La sua bandiera ha un triangolo o cuneo laterale', valid:['710','690','174','084','212','308','328','776','096','626','728'], why:'presenta un triangolo laterale nel disegno.' },
+  { group:'flags', topic:'flag_one_star', cat:'🚩 Bandiere', text:'La sua bandiera contiene una sola stella', valid:['704','418','116','694','108','626','242','308','520','690','508','024'], why:'ha una singola stella.' },
+  { group:'flags', topic:'flag_five_colors', cat:'🚩 Bandiere', text:'La sua bandiera combina cinque o più colori distinti', valid:['710','140','690','728','508','716','516','404','800','232','174','480','212','084','320','222','558','068','218','484','670','308','028'], why:'utilizza almeno cinque colori ufficiali.' },
+  { group:'flags', topic:'flag_shield', cat:'🚩 Bandiere', text:'Mostra uno scudo araldico al centro della bandiera', valid:['404','748','620','724','020','674','498','688','191','703','705','214','222','188','084','218','068','598','242'], why:'include uno stemma a scudo nel disegno.' },
+  { group:'flags', topic:'flag_gear_wheel', cat:'🚩 Bandiere', text:'Raffigura una ruota dentata o un ingranaggio sulla bandiera', valid:['024','104'], why:'mostra un ingranaggio simbolo del lavoro industriale.' },
+  { group:'flags', topic:'flag_circle_center', cat:'🚩 Bandiere', text:'Ha un cerchio o disco pieno al centro della bandiera', valid:['392','050','585','410','417','562','356','418','076','788','496'], why:'presenta un disco centrale.' },
 
   // --- GEOGRAFIA, CONFINI & NATURA (geo) ---
-  { group:'geo', cat:'🏔️ Geografia', text:'È attraversato dalla linea dell’Equatore', valid:['218','170','076','678','266','178','180','800','404','706','462','360','296'], why:'si trova esattamente a cavallo dell’Equatore.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'È attraversato dal Tropico del Cancro', valid:['484','044','478','466','012','562','434','818','682','784','512','356','050','104','156','158'], why:'è tagliato dal parallelo del Tropico del Cancro.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'È attraversato dal Tropico del Capricorno', valid:['152','032','600','076','516','072','710','508','450','036','776'], why:'è attraversato dal Tropico del Capricorno.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'È attraversato dal Meridiano di Greenwich (0° longitudine)', valid:['826','250','724','012','466','854','768','288'], why:'si trova lungo il meridiano fondamentale 0°.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'È attraversato dal Circolo Polare Artico', valid:['840','124','208','352','578','752','246','643'], why:'si estende oltre il Circolo Polare Artico.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Confina con almeno 8 paesi diversi via terra', valid:['156','643','076','276','250','180','834','894','040','356','792'], why:'ha otto o più confini terrestri internazionali.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Confina via terra con un solo altro stato sovrano', valid:['620','372','826','124','208','426','674','336','492','270','634','096','626','598','332','214','410'], why:'ha un unico vicino terrestre.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'È uno stato completamente senza sbocco sul mare in Sud America', valid:['068','600'], why:'è uno dei due paesi sudamericani privi di costa.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'È uno stato completamente senza sbocco sul mare in Africa', valid:['466','854','562','148','140','728','231','800','646','108','454','894','716','072','426','748'], why:'è un paese africano interamente continentale.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'È uno stato completamente senza sbocco sul mare in Asia', valid:['496','398','860','795','417','762','004','524','064','418','051','031'], why:'non ha accesso diretto agli oceani.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'È uno stato completamente senza sbocco sul mare in Europa', valid:['756','040','203','703','348','112','498','688','807','983','442','438','020','674','336'], why:'è un paese europeo senza sbocchi sul mare.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Si affaccia sia sull’Oceano Pacifico che sul Mar dei Caraibi / Atlantico', valid:['170','591','188','558','340','320','484','840','124','152'], why:'bagna entrambi i grandi bacini oceanici.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Ospita una vetta sopra i 7.000 metri di altitudine', valid:['524','156','356','586','064','004','762','417'], why:'comprende cime himalayane o del Pamir oltre i 7.000 metri.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Ospita una vetta sopra i 6.000 metri nelle Ande', valid:['032','152','068','604','218'], why:'raggiunge oltre 6.000 metri lungo la cordigliera andina.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Si estende a cavallo di due continenti', valid:['643','792','398','818','031','268','360','591'], why:'è un paese transcontinentale.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'È composto da oltre 1.000 isole', valid:['360','608','392','246','752','578','124','840','152','233','300','462','584','583','090'], why:'è un arcipelago o stato costiero con migliaia di isole.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Ospita una parte del Deserto del Sahara', valid:['012','434','818','504','788','478','466','562','148','729','232'], why:'comprende una porzione del grande deserto nordafricano.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Ospita una parte della Foresta Amazzonica', valid:['076','604','170','862','218','068','328','740'], why:'rientra nel bacino idrografico amazzonico.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Si affaccia sul Mar Caspio', valid:['643','398','795','364','031'], why:'bagna il più grande bacino chiuso della Terra.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Si affaccia sul Mar Nero', valid:['804','643','268','792','100','642'], why:'ha coste lungo il Mar Nero.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Si affaccia sul Mar Rosso', valid:['818','729','232','262','682','887','400','376'], why:'si affaccia sulle acque del Mar Rosso.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Si affaccia sul Golfo Persico', valid:['364','368','414','682','048','634','784','512'], why:'bagna il Golfo Persico.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Si affaccia sul Mar Baltico', valid:['752','246','643','233','428','440','616','276','208'], why:'ha coste sul Mar Baltico.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Si affaccia sul Mar Adriatico', valid:['380','705','191','070','499','008'], why:'ha coste lungo il Mar Adriatico.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Si affaccia sul Mar Egeo', valid:['300','792'], why:'bagna il Mar Egeo.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Si affaccia sul Golfo del Bengala', valid:['356','050','104','764','458','360','144'], why:'si affaccia sul Golfo del Bengala.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Si affaccia sul Golfo di Guinea', valid:['430','384','288','768','204','566','120','226','266','678'], why:'bagna il Golfo di Guinea.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Il fiume Danubio attraversa o segna il confine del paese', valid:['276','040','703','348','191','688','100','642','498','804'], why:'è bagnato dal Danubio.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Il fiume Nilo attraversa il paese', valid:['818','729','728','231','800','404','834','646','108','180','232'], why:'fa parte del bacino idrografico del Nilo.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Il fiume Mekong attraversa o segna il confine del paese', valid:['156','104','418','764','116','704'], why:'è attraversato dal grande fiume Mekong.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Il fiume Reno attraversa o segna il confine del paese', valid:['756','438','040','276','250','528'], why:'è lungo il corso del Reno.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Il fiume Congo attraversa o segna il confine del paese', valid:['180','178','024','894','834','140','120'], why:'fa parte del bacino del fiume Congo.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Il fiume Niger attraversa il paese', valid:['324','466','562','204','566'], why:'è bagnato dal fiume Niger.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Il fiume Zambesi attraversa o segna il confine del paese', valid:['894','024','516','072','716','508'], why:'è attraversato dallo Zambesi.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Ospita una parte delle Alpi', valid:['250','756','380','040','276','438','705','492'], why:'comprende settori della catena alpina.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Ospita una parte dei Pirenei', valid:['724','250','020'], why:'si trova lungo la catena dei Pirenei.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Ospita una parte dei Carpazi', valid:['203','703','616','348','804','642','688'], why:'è attraversato dall’arco dei Carpazi.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Ospita una parte del Caucaso', valid:['643','268','051','031'], why:'sorge nella regione montuosa del Caucaso.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Ospita una parte del Deserto del Kalahari o del Namib', valid:['072','516','710','024','894','716'], why:'comprende aree aride dell’Africa australe.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Ospita una parte del Deserto del Gobi', valid:['496','156'], why:'include il grande deserto freddo dell’Asia centrale.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Ha geyser naturali attivi sul proprio territorio', valid:['352','840','554','152','643','392','404','231','068'], why:'presenta attività geotermica con geyser attivi.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'È un microstato insulare indipendente dei Caraibi', valid:['028','044','052','212','308','659','662','670','780'], why:'è uno stato insulare sovrano delle Indie Occidentali.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'È una nazione insulare indipendente della Polinesia, Melanesia o Micronesia', valid:['242','296','584','583','520','585','598','882','090','776','798','548'], why:'è uno stato insulare sovrano dell’Oceania.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'È una nazione insulare dell’Oceano Indiano', valid:['450','480','690','174','462','144','048','702','360','626'], why:'sorge nell’Oceano Indiano.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'È un arcipelago indipendente dell’Oceano Atlantico', valid:['132','678','352','372','826','044'], why:'è uno stato insulare nell’Oceano Atlantico.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Ha un’area complessiva superiore a 2 milioni di km²', valid:['643','124','156','840','076','036','356','032','398','012','180','682'], why:'rientra tra i dodici paesi più vasti della Terra.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Ospita il Lago Vittoria o il Lago Tanganica', valid:['800','404','834','180','108','894'], why:'si affaccia sui Grandi Laghi africani.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Ospita il Lago Ciad o il Lago Malawi', valid:['148','562','566','120','454','508','834'], why:'bagna uno dei grandi bacini lacustri dell’Africa.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Ha una barriera corallina tra le più estese al mondo', valid:['036','084','360','608','242','598','090','462','044','818','682'], why:'possiede vaste formazioni coralline tropicali.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Ospita il deserto più arido del mondo (Atacama) o uno dei deserti costieri più antichi', valid:['152','604','516','024'], why:'ospita i deserti iper-aridi di Atacama o del Namib.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Ha almeno un vulcano attivo che erutta quasi continuamente', valid:['380','352','360','392','840','218','320','558','188','152','604','598','548'], why:'ospita vulcani in attività persistente.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Possiede fiordi glaciali profondi lungo la propria costa', valid:['578','352','554','152','124','840','208','752'], why:'presenta valli glaciali invase dal mare.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Ospita una grande foresta pluviale tropicale equatoriale', valid:['076','180','178','266','120','360','458','598','170','604','218','862','328','740','188','591'], why:'è coperto da foreste pluviali equatoriali.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Si affaccia sul Mar Mediterraneo', valid:['724','250','492','380','470','705','191','070','499','008','300','792','196','760','422','376','275','818','434','788','012','504'], why:'bagna il Mar Mediterraneo.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Si affaccia sul Mar Caraibico', valid:['192','332','214','388','044','028','659','212','662','670','308','052','780','484','084','320','340','558','188','591','170','862'], why:'ha coste sul Mar dei Caraibi.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Il fiume Tigri o l’Eufrate attraversa il paese', valid:['792','760','368','364'], why:'fa parte della storica Mesopotamia.' },
-  { group:'geo', cat:'🏔️ Geografia', text:'Il fiume Rio delle Amazzoni o un suo grande affluente nasce o scorre qui', valid:['604','076','170','218','068','862'], why:'appartiene al sistema fluviale amazzonico.' },
+  { group:'geo', topic:'equator', cat:'🏔️ Geografia', text:'È attraversato dalla linea dell’Equatore', valid:['218','170','076','678','266','178','180','800','404','706','462','360','296'], why:'si trova a cavallo dell’Equatore.' },
+  { group:'geo', topic:'tropic_cancer', cat:'🏔️ Geografia', text:'È attraversato dal Tropico del Cancro', valid:['484','044','478','466','012','562','434','818','682','784','512','356','050','104','156','158'], why:'è tagliato dal Tropico del Cancro.' },
+  { group:'geo', topic:'tropic_capricorn', cat:'🏔️ Geografia', text:'È attraversato dal Tropico del Capricorno', valid:['152','032','600','076','516','072','710','508','450','036','776'], why:'è attraversato dal Tropico del Capricorno.' },
+  { group:'geo', topic:'prime_meridian', cat:'🏔️ Geografia', text:'È attraversato dal Meridiano di Greenwich (0° longitudine)', valid:['826','250','724','012','466','854','768','288'], why:'si trova lungo il meridiano 0°.' },
+  { group:'geo', topic:'arctic_circle', cat:'🏔️ Geografia', text:'È attraversato dal Circolo Polare Artico', valid:['840','124','208','352','578','752','246','643'], why:'si estende oltre il Circolo Polare Artico.' },
+  { group:'geo', topic:'borders_8', cat:'🏔️ Geografia', text:'Confina via terra con almeno 8 paesi diversi', valid:['156','643','076','276','250','180','834','894','040','356','792'], why:'ha otto o più confini terrestri.' },
+  { group:'geo', topic:'borders_1', cat:'🏔️ Geografia', text:'Confina via terra con un solo altro stato sovrano', valid:['620','372','826','124','208','426','674','336','492','270','634','096','626','598','332','214','410'], why:'ha un unico vicino terrestre.' },
+  { group:'geo', topic:'landlocked_sa', cat:'🏔️ Geografia', text:'È uno stato senza sbocco sul mare in Sud America', valid:['068','600'], why:'è uno dei due paesi sudamericani privi di costa.' },
+  { group:'geo', topic:'landlocked_af', cat:'🏔️ Geografia', text:'È uno stato senza sbocco sul mare in Africa', valid:['466','854','562','148','140','728','231','800','646','108','454','894','716','072','426','748'], why:'è un paese africano interamente continentale.' },
+  { group:'geo', topic:'landlocked_as', cat:'🏔️ Geografia', text:'È uno stato senza sbocco sul mare in Asia', valid:['496','398','860','795','417','762','004','524','064','418','051','031'], why:'non ha accesso diretto agli oceani.' },
+  { group:'geo', topic:'landlocked_eu', cat:'🏔️ Geografia', text:'È uno stato senza sbocco sul mare in Europa', valid:['756','040','203','703','348','112','498','688','807','983','442','438','020','674','336'], why:'è un paese europeo senza sbocchi sul mare.' },
+  { group:'geo', topic:'two_oceans', cat:'🏔️ Geografia', text:'Si affaccia sia sull’Oceano Pacifico che sull’Atlantico / Mar dei Caraibi', valid:['170','591','188','558','340','320','484','840','124','152'], why:'bagna entrambi i grandi bacini oceanici.' },
+  { group:'geo', topic:'peaks_7000', cat:'🏔️ Geografia', text:'Ospita almeno una vetta sopra i 7.000 metri di altitudine', valid:['524','156','356','586','064','004','762','417'], why:'comprende cime oltre i 7.000 metri.' },
+  { group:'geo', topic:'peaks_andes', cat:'🏔️ Geografia', text:'Ospita una vetta sopra i 6.000 metri nelle Ande', valid:['032','152','068','604','218'], why:'raggiunge oltre 6.000 metri lungo le Ande.' },
+  { group:'geo', topic:'transcontinental', cat:'🏔️ Geografia', text:'Il suo territorio si estende a cavallo di due continenti', valid:['643','792','398','818','031','268','360','591'], why:'è un paese transcontinentale.' },
+  { group:'geo', topic:'over_1000_islands', cat:'🏔️ Geografia', text:'Comprende oltre 1.000 isole', valid:['360','608','392','246','752','578','124','840','152','233','300','462','584','583','090'], why:'conta più di mille isole.' },
+  { group:'geo', topic:'sahara', cat:'🏔️ Geografia', text:'Ospita una parte del Deserto del Sahara', valid:['012','434','818','504','788','478','466','562','148','729','232'], why:'comprende una porzione del Sahara.' },
+  { group:'geo', topic:'amazon_forest', cat:'🏔️ Geografia', text:'Ospita una parte della Foresta Amazzonica', valid:['076','604','170','862','218','068','328','740'], why:'rientra nel bacino amazzonico.' },
+  { group:'geo', topic:'caspian_sea', cat:'🏔️ Geografia', text:'Si affaccia sul Mar Caspio', valid:['643','398','795','364','031'], why:'bagna il Mar Caspio.' },
+  { group:'geo', topic:'black_sea', cat:'🏔️ Geografia', text:'Si affaccia sul Mar Nero', valid:['804','643','268','792','100','642'], why:'ha coste lungo il Mar Nero.' },
+  { group:'geo', topic:'red_sea', cat:'🏔️ Geografia', text:'Si affaccia sul Mar Rosso', valid:['818','729','232','262','682','887','400','376'], why:'si affaccia sulle acque del Mar Rosso.' },
+  { group:'geo', topic:'persian_gulf', cat:'🏔️ Geografia', text:'Si affaccia sul Golfo Persico', valid:['364','368','414','682','048','634','784','512'], why:'bagna il Golfo Persico.' },
+  { group:'geo', topic:'baltic_sea', cat:'🏔️ Geografia', text:'Si affaccia sul Mar Baltico', valid:['752','246','643','233','428','440','616','276','208'], why:'ha coste sul Mar Baltico.' },
+  { group:'geo', topic:'adriatic_sea', cat:'🏔️ Geografia', text:'Si affaccia sul Mar Adriatico', valid:['380','705','191','070','499','008'], why:'ha coste lungo il Mar Adriatico.' },
+  { group:'geo', topic:'aegean_sea', cat:'🏔️ Geografia', text:'Si affaccia sul Mar Egeo', valid:['300','792'], why:'bagna il Mar Egeo.' },
+  { group:'geo', topic:'bengal_bay', cat:'🏔️ Geografia', text:'Si affaccia sul Golfo del Bengala', valid:['356','050','104','764','458','360','144'], why:'si affaccia sul Golfo del Bengala.' },
+  { group:'geo', topic:'guinea_gulf', cat:'🏔️ Geografia', text:'Si affaccia sul Golfo di Guinea', valid:['430','384','288','768','204','566','120','226','266','678'], why:'bagna il Golfo di Guinea.' },
+  { group:'geo', topic:'danube', cat:'🏔️ Geografia', text:'Il fiume Danubio attraversa o segna il confine del paese', valid:['276','040','703','348','191','688','100','642','498','804'], why:'è bagnato dal Danubio.' },
+  { group:'geo', topic:'nile', cat:'🏔️ Geografia', text:'Il fiume Nilo attraversa il paese', valid:['818','729','728','231','800','404','834','646','108','180','232'], why:'fa parte del bacino del Nilo.' },
+  { group:'geo', topic:'mekong', cat:'🏔️ Geografia', text:'Il fiume Mekong attraversa o segna il confine del paese', valid:['156','104','418','764','116','704'], why:'è attraversato dal Mekong.' },
+  { group:'geo', topic:'rhine', cat:'🏔️ Geografia', text:'Il fiume Reno attraversa o segna il confine del paese', valid:['756','438','040','276','250','528'], why:'è lungo il corso del Reno.' },
+  { group:'geo', topic:'congo_river', cat:'🏔️ Geografia', text:'Il fiume Congo attraversa o segna il confine del paese', valid:['180','178','024','894','834','140','120'], why:'fa parte del bacino del Congo.' },
+  { group:'geo', topic:'niger_river', cat:'🏔️ Geografia', text:'Il fiume Niger attraversa il paese', valid:['324','466','562','204','566'], why:'è bagnato dal fiume Niger.' },
+  { group:'geo', topic:'zambezi', cat:'🏔️ Geografia', text:'Il fiume Zambesi attraversa o segna il confine del paese', valid:['894','024','516','072','716','508'], why:'è attraversato dallo Zambesi.' },
+  { group:'geo', topic:'alps', cat:'🏔️ Geografia', text:'Ospita una parte della catena delle Alpi', valid:['250','756','380','040','276','438','705','492'], why:'comprende settori delle Alpi.' },
+  { group:'geo', topic:'pyrenees', cat:'🏔️ Geografia', text:'Ospita una parte dei Pirenei', valid:['724','250','020'], why:'si trova lungo i Pirenei.' },
+  { group:'geo', topic:'carpathians', cat:'🏔️ Geografia', text:'Ospita una parte dei Carpazi', valid:['203','703','616','348','804','642','688'], why:'è attraversato dai Carpazi.' },
+  { group:'geo', topic:'caucasus', cat:'🏔️ Geografia', text:'Ospita una parte della catena del Caucaso', valid:['643','268','051','031'], why:'sorge nella regione del Caucaso.' },
+  { group:'geo', topic:'kalahari_namib', cat:'🏔️ Geografia', text:'Ospita una parte del Deserto del Kalahari o del Namib', valid:['072','516','710','024','894','716'], why:'comprende aree aride dell’Africa australe.' },
+  { group:'geo', topic:'gobi', cat:'🏔️ Geografia', text:'Ospita una parte del Deserto del Gobi', valid:['496','156'], why:'include il deserto del Gobi.' },
+  { group:'geo', topic:'geysers', cat:'🏔️ Geografia', text:'Ha geyser naturali attivi sul proprio territorio', valid:['352','840','554','152','643','392','404','231','068'], why:'presenta attività geotermica con geyser attivi.' },
+  { group:'geo', topic:'caribbean_micro', cat:'🏔️ Geografia', text:'È uno stato insulare indipendente dei Caraibi', valid:['028','044','052','212','308','659','662','670','780','192','332','214','388'], why:'è una nazione insulare caraibica.' },
+  { group:'geo', topic:'pacific_island', cat:'🏔️ Geografia', text:'È una nazione insulare dell’Oceania', valid:['242','296','584','583','520','585','598','882','090','776','798','548','554'], why:'è uno stato insulare dell’Oceania.' },
+  { group:'geo', topic:'indian_ocean_island', cat:'🏔️ Geografia', text:'È una nazione insulare dell’Oceano Indiano', valid:['450','480','690','174','462','144','048','702','360','626'], why:'sorge nell’Oceano Indiano.' },
+  { group:'geo', topic:'atlantic_island', cat:'🏔️ Geografia', text:'È un paese insulare dell’Oceano Atlantico', valid:['132','678','352','372','826','044'], why:'è uno stato insulare nell’Atlantico.' },
+  { group:'geo', topic:'area_2m', cat:'🏔️ Geografia', text:'Ha una superficie superiore a 2 milioni di km²', valid:['643','124','156','840','076','036','356','032','398','012','180','682'], why:'rientra tra i dodici paesi più vasti della Terra.' },
+  { group:'geo', topic:'great_lakes_af', cat:'🏔️ Geografia', text:'Si affaccia sul Lago Vittoria o sul Lago Tanganica', valid:['800','404','834','180','108','894'], why:'bagna i Grandi Laghi africani.' },
+  { group:'geo', topic:'coral_reef', cat:'🏔️ Geografia', text:'Possiede grandi barriere coralline tropicali', valid:['036','084','360','608','242','598','090','462','044','818','682'], why:'ospita estese formazioni coralline.' },
+  { group:'geo', topic:'atacama_namib', cat:'🏔️ Geografia', text:'Ospita il deserto di Atacama o il deserto costiero del Namib', valid:['152','604','516','024'], why:'ospita questi deserti costieri iper-aridi.' },
+  { group:'geo', topic:'active_volcanoes', cat:'🏔️ Geografia', text:'Ha vulcani attivi che eruttano con regolarità', valid:['380','352','360','392','840','218','320','558','188','152','604','598','548'], why:'ospita vulcani in attività persistente.' },
+  { group:'geo', topic:'fjords', cat:'🏔️ Geografia', text:'Presenta profondi fiordi glaciali lungo la costa', valid:['578','352','554','152','124','840','208','752'], why:'ha valli glaciali invase dal mare.' },
+  { group:'geo', topic:'mediterranean', cat:'🏔️ Geografia', text:'Si affaccia sul Mar Mediterraneo', valid:['724','250','492','380','470','705','191','070','499','008','300','792','196','760','422','376','275','818','434','788','012','504'], why:'bagna il Mar Mediterraneo.' },
+  { group:'geo', topic:'mesopotamia_rivers', cat:'🏔️ Geografia', text:'Il fiume Tigri o l’Eufrate attraversa il paese', valid:['792','760','368','364'], why:'fa parte del bacino mesopotamico.' },
+  { group:'geo', topic:'north_sea', cat:'🏔️ Geografia', text:'Si affaccia sul Mare del Nord', valid:['826','578','208','276','528','056','250'], why:'ha coste lungo il Mare del Nord.' },
+  { group:'geo', topic:'strait_chokepoint', cat:'🏔️ Geografia', text:'Si affaccia su uno stretto marittimo strategico (Gibilterra, Hormuz, Malacca, Bab el-Mandeb o Bosforo)', valid:['724','504','364','512','784','458','360','702','887','262','232','792'], why:'controlla o bagna uno stretto marittimo globale.' },
+  { group:'geo', topic:'indus_ganges', cat:'🏔️ Geografia', text:'Il fiume Indo, Gange o Brahmaputra attraversa il paese', valid:['156','356','586','524','050','064'], why:'appartiene ai grandi bacini del subcontinente indiano.' },
+  { group:'geo', topic:'parana_plata', cat:'🏔️ Geografia', text:'Il fiume Paraná o Rio de la Plata attraversa o segna il confine del paese', valid:['076','600','032','858','068'], why:'fa parte del bacino platense.' },
+  { group:'geo', topic:'great_lakes_na', cat:'🏔️ Geografia', text:'Si affaccia sui Grandi Laghi del Nord America o sul Lago Titicaca', valid:['124','840','604','068'], why:'bagna uno di questi grandi bacini lacustri.' },
+  { group:'geo', topic:'taiga', cat:'🏔️ Geografia', text:'Possiede vaste foreste boreali (taiga) o tundra artica', valid:['643','124','840','246','752','578','352','233','428'], why:'ha ampie regioni subartiche.' },
+  { group:'geo', topic:'waterfalls_canyons', cat:'🏔️ Geografia', text:'Ospita cascate monumentali o canyon celebri (Niagara, Iguazú, Vittoria, Angel o Grand Canyon)', valid:['840','124','076','032','862','894','716'], why:'custodisce queste meraviglie naturali.' },
+  { group:'geo', topic:'archipelagos_famous', cat:'🏔️ Geografia', text:'Comprende arcipelaghi celebri come Baleari, Canarie, Azzorre, Galápagos o Hawaii', valid:['724','620','218','840','578','380','300','250'], why:'include arcipelaghi famosi.' },
 
-  // --- CULTURA, LINGUE, ECONOMIA & RECORD (culture) ---
-  { group:'culture', cat:'🏛️ Cultura', text:'Il portoghese è una lingua ufficiale', valid:['620','076','024','508','624','132','678','626','226'], why:'ha il portoghese tra le lingue ufficiali.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Il francese è una lingua ufficiale fuori dall’Europa', valid:['124','332','686','466','854','562','148','324','384','768','204','120','140','266','178','180','646','108','262','174','450','690','480','548','226'], why:'adotta il francese come lingua ufficiale extraeuropea.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Lo spagnolo è lingua ufficiale', valid:['724','484','320','340','222','558','188','591','192','214','170','862','218','604','068','152','032','858','600','226'], why:'ha lo spagnolo come lingua ufficiale.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Il tedesco è lingua ufficiale o co-ufficiale', valid:['276','040','756','438','442','056','380'], why:'riconosce il tedesco a livello nazionale o regionale.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'L’arabo è lingua ufficiale', valid:['012','048','174','262','818','368','400','414','422','434','478','504','512','275','634','682','706','729','760','788','784','887','148','232'], why:'ha l’arabo come lingua ufficiale.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Lo swahili è lingua ufficiale o nazionale', valid:['834','404','800','646','108','180','174'], why:'usa lo swahili come lingua franca o ufficiale.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Il russo è lingua ufficiale o co-ufficiale', valid:['643','112','398','417','762'], why:'mantiene il russo tra le lingue ufficiali.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Usa un sistema di scrittura proprio non latino, non cirillico e non arabo', valid:['392','156','410','408','158','356','764','116','418','104','268','051','376','300','231','232','462','144','524','064','050'], why:'impiega un alfabeto o sistema sillabico proprio.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Ha vinto almeno una Coppa del Mondo FIFA maschile', valid:['076','276','380','032','250','858','826','724'], why:'ha conquistato il titolo mondiale di calcio.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Ha vinto almeno un Premio Nobel nella sua storia', valid:['840','826','276','250','752','643','392','124','756','040','528','380','616','208','578','372','036','056','356','724','156','710','203','348','032','804','246','818','376','152','300','484','170','554','620','076','112','642','586','050','364','792','608','104','704','410','158','188','320','430','404','180','231','887','788','368','051','604','862','566','288','834'], why:'annovera almeno un vincitore del Premio Nobel.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Ha ospitato i Giochi Olimpici (estivi o invernali)', valid:['300','250','840','826','752','056','528','276','756','578','380','392','036','040','484','124','643','070','410','724','156','076'], why:'è stato paese ospitante delle Olimpiadi.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'È una monarchia costituzionale o assoluta tuttora regnante', valid:['826','724','528','056','442','438','492','208','578','752','392','764','116','458','096','064','682','400','512','634','414','048','504','426','748','776','124','036','554','388','044','052','084','308','659','662','670','028','598','090','798','336'], why:'ha un sovrano come capo di stato.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Ha più di 100 milioni di abitanti', valid:['356','156','840','360','586','566','076','050','643','484','231','392','608','818','180','704'], why:'supera i cento milioni di abitanti.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'È tra i primi produttori mondiali di caffè', valid:['076','704','170','360','231','340','356','800','484','604'], why:'è uno dei maggiori esportatori mondiali di caffè.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'È tra i primi produttori mondiali di cacao', valid:['384','288','360','566','218','120','076','604','214','170'], why:'è un grande produttore globale di fave di cacao.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'È tra i primi produttori mondiali di rame', valid:['152','604','180','156','840','643','036','894','484','398'], why:'estrae enormi quantità di rame.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'È tra i primi produttori mondiali di diamanti grezzi', valid:['643','072','124','024','710','180','516','716','694','426'], why:'è uno dei principali estrattori mondiali di diamanti.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Ha una piramide antica visitabile sul proprio territorio', valid:['818','729','484','320','084','340','222','604','368','380'], why:'conserva piramidi monumentali antiche.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'La sua capitale si trova a più di 2.000 metri sul livello del mare', valid:['068','218','170','231','232','064','887','484','426'], why:'ha una capitale d’alta quota oltre i 2.000 metri.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Usa il Dollaro Statunitense come valuta ufficiale o con corso legale', valid:['840','218','222','591','626','584','583','585','716'], why:'adotta ufficialmente il dollaro USA.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Non fa parte dell’Unione Europea pur trovandosi geograficamente in Europa', valid:['826','756','578','352','804','112','498','688','070','499','008','807','983','020','492','674','336','438','643'], why:'è uno stato europeo esterno all’UE.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'È membro dell’OPEC', valid:['682','364','368','414','784','862','434','012','566','266','226','178'], why:'fa parte del cartello OPEC.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Ha ottenuto l’indipendenza dopo il 1990', valid:['728','626','499','688','983','232','585','804','112','498','233','428','440','268','051','031','398','860','795','417','762','705','191','070','807','203','703'], why:'è divenuto stato sovrano dal 1991 in poi.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'È una repubblica federale', valid:['840','276','076','356','643','484','032','040','756','056','566','231','036','124','458','586','524','368','784','706','728','070','583','174','659'], why:'ha un’organizzazione costituzionale federale.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Ospita un circuito che ha ospitato un Gran Premio di Formula 1 negli ultimi anni', valid:['380','492','826','724','040','348','056','528','031','702','392','634','048','682','784','036','156','124','840','484','076'], why:'ospita una tappa del mondiale di Formula 1.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Il suo nome in italiano inizia e finisce con la stessa lettera', valid:['020','012','024','032','051','036','040','232','233','231','356','360','372','352','380','512'], why:'inizia e termina con la medesima lettera.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Usa il Franco CFA come valuta', valid:['686','466','854','562','384','768','204','624','120','140','148','178','226','266'], why:'utilizza il Franco CFA dell’Africa occidentale o centrale.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'La sua moneta si chiama Rupia', valid:['356','586','524','144','462','480','690','360'], why:'adotta una valuta denominata Rupia (o Rupiah).' },
-  { group:'culture', cat:'🏛️ Cultura', text:'La sua moneta si chiama Peso', valid:['484','192','214','170','152','032','858','608'], why:'utilizza il Peso come valuta nazionale.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'La sua moneta si chiama Dinaro', valid:['012','788','434','400','368','414','048','688','807'], why:'ha il Dinaro come unità monetaria.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'La sua moneta si chiama Corona', valid:['752','578','208','352','203'], why:'usa la Corona.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Ha vinto almeno un torneo del Grande Slam di tennis con un proprio atleta in singolare', valid:['840','036','250','826','752','724','276','756','688','643','380','032','203','616','642','191','040','152','076','124','392','112','398','710'], why:'ha trionfato in singolare in uno dei quattro Major di tennis.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Ha vinto almeno una medaglia d’oro ai Giochi Olimpici Invernali', valid:['578','840','276','040','124','756','752','643','380','250','528','246','410','392','156','826','203','616','036','705','191','703','112','804','398','233','428','100','056','724','554','348'], why:'ha conquistato almeno un oro olimpico invernale.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Il cricket è lo sport nazionale più popolare e seguito del paese', valid:['356','586','050','144','036','554','710','826','388','052','780','328','004','716','524','372'], why:'ha una grande tradizione nel cricket internazionale.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Il rugby a 15 è lo sport nazionale principale', valid:['554','710','036','826','372','250','242','882','776','268','516','032'], why:'ha nel rugby uno dei suoi sport simbolo.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Ha ospitato una Coppa del Mondo FIFA maschile', valid:['858','380','250','076','756','752','152','826','484','276','032','724','840','392','410','710','643','634','124'], why:'ha organizzato almeno un’edizione dei Mondiali di calcio.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Ospita una delle Sette Meraviglie del Mondo Moderno', valid:['380','356','156','400','484','604','076'], why:'custodisce uno dei sette monumenti eletti meraviglia moderna.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Ospita un grattacielo alto più di 500 metri', valid:['784','458','156','682','410','158','840'], why:'ha almeno un megagrattacielo oltre il mezzo chilometro.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Ha una rete ferroviaria ad alta velocità con treni sopra i 300 km/h', valid:['392','250','276','724','380','156','410','158','682','504','360','826','056','528'], why:'dispone di linee ad altissima velocità.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'È tra i primi 10 produttori mondiali di vino', valid:['380','250','724','840','036','152','032','710','276','620','642','348','040','554','300'], why:'è un grande produttore vitivinicolo mondiale.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'È la patria storica d’origine di una celebre arte marziale olimpica o tradizionale', valid:['392','156','410','764','076','376','608','104','116','704'], why:'ha dato i natali a un’arte marziale celebre nel mondo.' },
-  { group:'culture', cat:'🏛️ Cultura', text:'Non è mai stato colonizzato da una potenza europea in epoca moderna', valid:['392','764','410','408','430','231','364','792','682','524','064','496','156','004'], why:'ha mantenuto la sovranità senza colonizzazione europea.' }
+  // --- CULTURA, SPORT, CUCINA, SCIENZA & RECORD (culture) ---
+  { group:'culture', topic:'lang_portuguese', cat:'🏛️ Cultura', text:'Il portoghese è una lingua ufficiale', valid:['620','076','024','508','624','132','678','626','226'], why:'ha il portoghese tra le lingue ufficiali.' },
+  { group:'culture', topic:'lang_french_non_eu', cat:'🏛️ Cultura', text:'Il francese è una lingua ufficiale fuori dall’Europa', valid:['124','332','686','466','854','562','148','324','384','768','204','120','140','266','178','180','646','108','262','174','450','690','480','548','226'], why:'adotta il francese fuori dall’Europa.' },
+  { group:'culture', topic:'lang_spanish', cat:'🏛️ Cultura', text:'Lo spagnolo è lingua ufficiale', valid:['724','484','320','340','222','558','188','591','192','214','170','862','218','604','068','152','032','858','600','226'], why:'ha lo spagnolo come lingua ufficiale.' },
+  { group:'culture', topic:'lang_german', cat:'🏛️ Cultura', text:'Il tedesco è lingua ufficiale o co-ufficiale', valid:['276','040','756','438','442','056','380'], why:'riconosce il tedesco a livello nazionale o regionale.' },
+  { group:'culture', topic:'lang_arabic', cat:'🏛️ Cultura', text:'L’arabo è lingua ufficiale', valid:['012','048','174','262','818','368','400','414','422','434','478','504','512','275','634','682','706','729','760','788','784','887','148','232'], why:'ha l’arabo come lingua ufficiale.' },
+  { group:'culture', topic:'lang_swahili', cat:'🏛️ Cultura', text:'Lo swahili è lingua ufficiale o nazionale', valid:['834','404','800','646','108','180','174'], why:'usa lo swahili come lingua nazionale.' },
+  { group:'culture', topic:'lang_russian', cat:'🏛️ Cultura', text:'Il russo è lingua ufficiale o co-ufficiale', valid:['643','112','398','417','762'], why:'mantiene il russo tra le lingue ufficiali.' },
+  { group:'culture', topic:'custom_script', cat:'🏛️ Cultura', text:'Usa un sistema di scrittura proprio non latino, non cirillico e non arabo', valid:['392','156','410','408','158','356','764','116','418','104','268','051','376','300','231','232','462','144','524','064','050'], why:'impiega un alfabeto o sistema sillabico proprio.' },
+  { group:'culture', topic:'fifa_winners', cat:'🏛️ Cultura', text:'Ha vinto almeno una Coppa del Mondo FIFA maschile', valid:['076','276','380','032','250','858','826','724'], why:'ha conquistato il titolo mondiale di calcio.' },
+  { group:'culture', topic:'olympic_hosts', cat:'🏛️ Cultura', text:'Ha ospitato i Giochi Olimpici (estivi o invernali)', valid:['300','250','840','826','752','056','528','276','756','578','380','392','036','040','484','124','643','070','410','724','156','076'], why:'è stato paese ospitante delle Olimpiadi.' },
+  { group:'culture', topic:'monarchies', cat:'🏛️ Cultura', text:'È una monarchia tuttora regnante', valid:['826','724','528','056','442','438','492','208','578','752','392','764','116','458','096','064','682','400','512','634','414','048','504','426','748','776','124','036','554','388','044','052','084','308','659','662','670','028','598','090','798','336'], why:'ha un sovrano come capo di stato.' },
+  { group:'culture', topic:'pop_100m', cat:'🏛️ Cultura', text:'Ha più di 100 milioni di abitanti', valid:['356','156','840','360','586','566','076','050','643','484','231','392','608','818','180','704'], why:'supera i cento milioni di abitanti.' },
+  { group:'culture', topic:'coffee_prod', cat:'🏛️ Cultura', text:'È tra i primi 10 produttori mondiali di caffè', valid:['076','704','170','360','231','340','356','800','484','604'], why:'è un grande esportatore mondiale di caffè.' },
+  { group:'culture', topic:'cocoa_prod', cat:'🏛️ Cultura', text:'È tra i primi 10 produttori mondiali di cacao', valid:['384','288','360','566','218','120','076','604','214','170'], why:'è un grande produttore globale di cacao.' },
+  { group:'culture', topic:'copper_prod', cat:'🏛️ Cultura', text:'È tra i primi 10 produttori mondiali di rame', valid:['152','604','180','156','840','643','036','894','484','398'], why:'estrae enormi quantità di rame.' },
+  { group:'culture', topic:'diamond_prod', cat:'🏛️ Cultura', text:'È tra i primi 10 produttori mondiali di diamanti grezzi', valid:['643','072','124','024','710','180','516','716','694','426'], why:'è uno dei principali estrattori mondiali di diamanti.' },
+  { group:'culture', topic:'pyramids', cat:'🏛️ Cultura', text:'Conserva piramidi antiche visitabili sul proprio territorio', valid:['818','729','484','320','084','340','222','604','368','380'], why:'ha piramidi monumentali antiche.' },
+  { group:'culture', topic:'capital_2000m', cat:'🏛️ Cultura', text:'La sua capitale si trova a più di 2.000 metri di altitudine', valid:['068','218','170','231','232','064','887','484','426'], why:'ha una capitale d’alta quota oltre i 2.000 metri.' },
+  { group:'culture', topic:'uses_usd', cat:'🏛️ Cultura', text:'Usa il Dollaro Statunitense come valuta ufficiale', valid:['840','218','222','591','626','584','583','585','716'], why:'adotta ufficialmente il dollaro USA.' },
+  { group:'culture', topic:'eu_non_member', cat:'🏛️ Cultura', text:'Si trova in Europa ma non fa parte dell’Unione Europea', valid:['826','756','578','352','804','112','498','688','070','499','008','807','983','020','492','674','336','438','643'], why:'è uno stato europeo esterno all’UE.' },
+  { group:'culture', topic:'opec', cat:'🏛️ Cultura', text:'È membro dell’OPEC', valid:['682','364','368','414','784','862','434','012','566','266','226','178'], why:'fa parte del cartello OPEC.' },
+  { group:'culture', topic:'post_1990', cat:'🏛️ Cultura', text:'Ha ottenuto l’indipendenza dopo il 1990', valid:['728','626','499','688','983','232','585','804','112','498','233','428','440','268','051','031','398','860','795','417','762','705','191','070','807','203','703'], why:'è divenuto stato sovrano dal 1991 in poi.' },
+  { group:'culture', topic:'federal', cat:'🏛️ Cultura', text:'È una repubblica federale', valid:['840','276','076','356','643','484','032','040','756','056','566','231','036','124','458','586','524','368','784','706','728','070','583','174','659'], why:'ha un’organizzazione costituzionale federale.' },
+  { group:'culture', topic:'f1_gp', cat:'🏛️ Cultura', text:'Ospita un circuito del Mondiale di Formula 1', valid:['380','492','826','724','040','348','056','528','031','702','392','634','048','682','784','036','156','124','840','484','076'], why:'ospita una gara di Formula 1.' },
+  { group:'culture', topic:'cfa_franc', cat:'🏛️ Cultura', text:'Usa il Franco CFA come valuta', valid:['686','466','854','562','384','768','204','624','120','140','148','178','226','266'], why:'utilizza il Franco CFA.' },
+  { group:'culture', topic:'rupee', cat:'🏛️ Cultura', text:'La sua valuta si chiama Rupia', valid:['356','586','524','144','462','480','690','360'], why:'adotta la Rupia (o Rupiah).' },
+  { group:'culture', topic:'peso', cat:'🏛️ Cultura', text:'La sua valuta si chiama Peso', valid:['484','192','214','170','152','032','858','608'], why:'utilizza il Peso.' },
+  { group:'culture', topic:'dinar', cat:'🏛️ Cultura', text:'La sua valuta si chiama Dinaro', valid:['012','788','434','400','368','414','048','688','807'], why:'ha il Dinaro come moneta.' },
+  { group:'culture', topic:'krone', cat:'🏛️ Cultura', text:'La sua valuta si chiama Corona', valid:['752','578','208','352','203'], why:'usa la Corona.' },
+  { group:'culture', topic:'grand_slam', cat:'🏛️ Cultura', text:'Ha vinto almeno un torneo del Grande Slam di tennis in singolare', valid:['840','036','250','826','752','724','276','756','688','643','380','032','203','616','642','191','040','152','076','124','392','112','398','710'], why:'ha conquistato un Major di tennis in singolare.' },
+  { group:'culture', topic:'winter_gold', cat:'🏛️ Cultura', text:'Ha vinto almeno una medaglia d’oro ai Giochi Olimpici Invernali', valid:['578','840','276','040','124','756','752','643','380','250','528','246','410','392','156','826','203','616','036','705','191','703','112','804','398','233','428','100','056','724','554','348'], why:'ha vinto almeno un oro olimpico invernale.' },
+  { group:'culture', topic:'cricket', cat:'🏛️ Cultura', text:'Il cricket è lo sport nazionale più seguito del paese', valid:['356','586','050','144','036','554','710','826','388','052','780','328','004','716','524','372'], why:'ha nel cricket il suo sport principale.' },
+  { group:'culture', topic:'rugby', cat:'🏛️ Cultura', text:'Il rugby a 15 è uno degli sport nazionali principali', valid:['554','710','036','826','372','250','242','882','776','268','516','032'], why:'ha una grande tradizione nel rugby.' },
+  { group:'culture', topic:'fifa_hosts', cat:'🏛️ Cultura', text:'Ha ospitato una Coppa del Mondo FIFA maschile', valid:['858','380','250','076','756','752','152','826','484','276','032','724','840','392','410','710','643','634','124'], why:'ha organizzato almeno un’edizione dei Mondiali.' },
+  { group:'culture', topic:'seven_wonders', cat:'🏛️ Cultura', text:'Ospita una delle Sette Meraviglie del Mondo Moderno', valid:['380','356','156','400','484','604','076'], why:'custodisce uno dei sette monumenti eletti meraviglia moderna.' },
+  { group:'culture', topic:'supertall', cat:'🏛️ Cultura', text:'Ospita un grattacielo alto più di 500 metri', valid:['784','458','156','682','410','158','840'], why:'ha almeno un megagrattacielo oltre 500 metri.' },
+  { group:'culture', topic:'hsr_300', cat:'🏛️ Cultura', text:'Ha treni ad alta velocità che viaggiano a oltre 300 km/h', valid:['392','250','276','724','380','156','410','158','682','504','360','826','056','528'], why:'dispone di linee ferroviarie ad altissima velocità.' },
+  { group:'culture', topic:'wine_top10', cat:'🏛️ Cultura', text:'È tra i primi 10 produttori mondiali di vino', valid:['380','250','724','840','036','152','032','710','276','620','642','348','040','554','300'], why:'è un grande produttore vitivinicolo.' },
+  { group:'culture', topic:'martial_arts', cat:'🏛️ Cultura', text:'È la patria storica di una celebre arte marziale', valid:['392','156','410','764','076','376','608','104','116','704'], why:'ha dato origine a un’arte marziale celebre.' },
+  { group:'culture', topic:'oscar_foreign', cat:'🏛️ Cultura', text:'Ha vinto almeno un Oscar per il Miglior Film Internazionale', valid:['380','250','724','392','643','208','528','276','752','203','032','756','040','348','152','484','410','158','070','710','012','364','124','826','616'], why:'ha vinto l’Oscar al miglior film straniero.' },
+  { group:'culture', topic:'nuclear_power', cat:'🏛️ Cultura', text:'Produce elettricità tramite centrali nucleari civili', valid:['840','250','156','643','410','124','804','826','724','752','056','246','756','203','703','348','100','642','705','356','586','392','364','784','112','051','032','076','484','710'], why:'dispone di reattori nucleari attivi.' },
+  { group:'culture', topic:'olive_oil', cat:'🏛️ Cultura', text:'È tra i principali produttori mondiali di olio d’oliva', valid:['724','380','300','788','792','504','620','760','012','818','400','422','376','032','152','036'], why:'è un grande produttore olivicolo.' },
+  { group:'culture', topic:'tea_prod', cat:'🏛️ Cultura', text:'È tra i primi 10 produttori mondiali di tè', valid:['156','356','404','144','792','704','360','392','364','032','800','050','454','834'], why:'coltiva grandi quantità di tè.' },
+  { group:'culture', topic:'rice_prod', cat:'🏛️ Cultura', text:'È tra i primi 10 produttori mondiali di riso', valid:['156','356','050','360','704','764','104','608','392','586','076','116','410','524','818'], why:'è un grande produttore globale di riso.' },
+  { group:'culture', topic:'antarctica_base', cat:'🏛️ Cultura', text:'Gestisce una base scientifica permanente in Antartide', valid:['840','643','032','152','036','554','826','250','380','276','392','156','356','410','710','578','752','246','616','804','076','604','858','218','170','100','203','056','528','724','792','112'], why:'ha stazioni scientifiche permanenti in Antartide.' },
+  { group:'culture', topic:'eurovision', cat:'🏛️ Cultura', text:'Ha vinto l’Eurovision Song Contest almeno due volte', valid:['372','752','250','442','528','826','376','756','380','208','578','804','040'], why:'ha trionfato più volte all’Eurovision.' },
+  { group:'culture', topic:'uses_euro', cat:'🏛️ Cultura', text:'Usa l’Euro come valuta ufficiale', valid:['380','250','276','724','620','372','056','528','442','040','246','233','428','440','703','705','191','300','196','470','020','492','674','336','499','983','100'], why:'adotta l’Euro.' },
+  { group:'culture', topic:'nobel_winners', cat:'🏛️ Cultura', text:'Annovera almeno un vincitore del Premio Nobel nella sua storia', valid:['840','826','276','250','752','643','392','124','756','040','528','380','616','208','578','372','036','056','356','724','156','710','203','348','032','804','246','818','376','152','300','484','170','554','620','076','112','642','586','050','364','792','608','104','704','410','158','188','320','430','404','180','231','887','788','368','051','604','862','566','288','834'], why:'ha almeno un cittadino insignito del Nobel.' },
+  { group:'culture', topic:'cuisines_famous', cat:'🏛️ Cultura', text:'È la patria storica del ceviche o del pisco', valid:['604','152'], why:'ha una tradizione gastronomica legata a ceviche e pisco.' },
+  { group:'culture', topic:'cuisines_kimchi', cat:'🏛️ Cultura', text:'È celebre per il kimchi come piatto nazionale', valid:['410','408'], why:'ha il kimchi come simbolo della propria cucina.' },
+  { group:'culture', topic:'cuisines_mate', cat:'🏛️ Cultura', text:'L’infuso di yerba mate è una bevanda tradizionale quotidiana', valid:['032','858','600','076'], why:'ha una forte cultura legata al mate.' },
+  { group:'culture', topic:'music_origins', cat:'🏛️ Cultura', text:'È la patria d’origine del tango, della samba, del flamenco o del reggae', valid:['032','858','076','724','388'], why:'ha dato origine a uno di questi generi musicali.' }
 ];
 
 /* ========================================================================
-   2B. GENERATORE PROCEDURALE BILANCIATO
+   2B. DATABASE ENCICLOPEDICO & INDIZI PROCEDURALI SINGOLI (ZERO DOPPIE RICHIESTE)
    ======================================================================== */
 const FEATURED_BORDER_TARGETS = [
   '380','250','276','724','616','804','642','688','756','040',
@@ -589,21 +627,25 @@ const CAPITALS = {
 
 function buildProceduralClues() {
   const out = [];
+  const seenText = new Set(BASE_CLUES.map(c => c.text));
 
+  const addClue = (group, topic, cat, text, validList, why) => {
+    const uniqueValid = Array.from(new Set(validList)).filter(iso => BY_ISO.has(iso));
+    if (uniqueValid.length < 2 || uniqueValid.length > 85) return;
+    if (seenText.has(text)) return;
+    seenText.add(text);
+    out.push({ group, topic, cat, text, valid: uniqueValid, why });
+  };
+
+  // 1. Confini terrestri diretti (40 paesi chiave)
   FEATURED_BORDER_TARGETS.forEach(iso => {
     const target = BY_ISO.get(iso);
     const valid = (LAND_BORDERS[iso] || []).filter(n => BY_ISO.has(n));
     if (!target || valid.length < 2) return;
-    out.push({
-      group: 'geo',
-      topic: 'borders',
-      cat: '🏔️ Geografia',
-      text: `Confina via terra con ${target.name}`,
-      valid,
-      why: `condivide un confine terrestre con ${target.name}.`
-    });
+    addClue('geo', `border_${iso}`, '🏔️ Geografia', `Confina via terra con ${target.name}`, valid, `condivide un confine terrestre con ${target.name}.`);
   });
 
+  // 2. Proprietà grammaticali singole e pulite (stile Farflung)
   const sameInit = COUNTRIES.filter(c => {
     const cap = CAPITALS[c.iso];
     if (!cap) return false;
@@ -611,62 +653,63 @@ function buildProceduralClues() {
     const c2 = cap.normalize('NFD').replace(/[\u0300-\u036f]/g, '')[0]?.toUpperCase();
     return c1 && c1 === c2;
   }).map(c => c.iso);
-  if (sameInit.length >= 4) {
-    out.push({
-      group: 'culture',
-      topic: 'capitals',
-      cat: '🏛️ Cultura',
-      text: 'La sua capitale inizia con la stessa lettera del nome del paese',
-      valid: sameInit,
-      why: 'ha il nome dello stato e della capitale che cominciano con la stessa lettera.'
-    });
-  }
+  addClue('culture', 'same_init_cap', '🏛️ Cultura', 'La sua capitale inizia con la stessa lettera del nome del paese', sameInit, 'ha paese e capitale con la stessa iniziale.');
 
-  ['B', 'L', 'M', 'P', 'S', 'T', 'V', 'K'].forEach(letter => {
-    const isos = COUNTRIES.filter(c => {
+  const multiWord = COUNTRIES.filter(c => c.name.trim().includes(' ')).map(c => c.iso);
+  addClue('quirky', 'multi_word_country', '🤯 Curiosità', 'Il suo nome in italiano è composto da almeno due parole', multiWord, 'ha un nome formato da più parole.');
+
+  const multiWordCap = COUNTRIES.filter(c => (CAPITALS[c.iso] || '').trim().includes(' ')).map(c => c.iso);
+  addClue('culture', 'multi_word_cap', '🏛️ Cultura', 'Il nome della sua capitale è composto da due o più parole', multiWordCap, 'ha una capitale dal nome composto.');
+
+  const endsConsonant = COUNTRIES.filter(c => /[bcdfghjklmnpqrstvwxyz]$/i.test(c.name.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))).map(c => c.iso);
+  addClue('quirky', 'ends_consonant', '🤯 Curiosità', 'Il suo nome in italiano termina con una consonante', endsConsonant, 'termina con una consonante.');
+
+  const doubleLetter = COUNTRIES.filter(c => /([a-z])\1/i.test(c.name.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))).map(c => c.iso);
+  addClue('quirky', 'double_letter', '🤯 Curiosità', 'Il suo nome in italiano contiene una lettera doppia', doubleLetter, 'contiene una doppia nel nome.');
+
+  // 3. Iniziali più significative di paesi e capitali (solo lettere con 4-18 paesi)
+  'ABCDEFGIKLMNOPRSTUVZ'.split('').forEach(letter => {
+    const startsCountry = COUNTRIES.filter(c => {
+      const ch = c.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '')[0]?.toUpperCase();
+      return ch === letter;
+    }).map(c => c.iso);
+    if (startsCountry.length >= 4 && startsCountry.length <= 18) {
+      addClue('quirky', `init_c_${letter}`, '🤯 Curiosità', `Il suo nome in italiano inizia con la lettera "${letter}"`, startsCountry, `comincia con la lettera ${letter}.`);
+    }
+
+    const startsCap = COUNTRIES.filter(c => {
       const cap = CAPITALS[c.iso];
       if (!cap) return false;
       const cleanCap = cap.replace(/^(Il |La |L’|Città di |Città del )/i, '');
       const ch = cleanCap.normalize('NFD').replace(/[\u0300-\u036f]/g, '')[0]?.toUpperCase();
       return ch === letter;
     }).map(c => c.iso);
-    if (isos.length >= 4) {
-      out.push({
-        group: 'culture',
-        topic: 'capitals',
-        cat: '🏛️ Cultura',
-        text: `La sua capitale inizia con la lettera "${letter}"`,
-        valid: isos,
-        why: `ha una capitale che inizia con la lettera ${letter}.`
-      });
+    if (startsCap.length >= 4 && startsCap.length <= 18) {
+      addClue('culture', `init_cap_${letter}`, '🏛️ Cultura', `La sua capitale inizia con la lettera "${letter}"`, startsCap, `ha una capitale che inizia con la lettera ${letter}.`);
     }
   });
 
-  const multiWord = COUNTRIES.filter(c => c.name.trim().includes(' ')).map(c => c.iso);
-  out.push({
-    group: 'quirky',
-    topic: 'names',
-    cat: '🤯 Curiosità',
-    text: 'Il suo nome in italiano è composto da almeno due parole separate',
-    valid: multiWord,
-    why: 'ha un nome formato da più parole.'
-  });
+  // 4. Lunghezza esatta del nome del paese e della capitale
+  [5, 6, 7, 8, 9, 10].forEach(len => {
+    const byNameLen = COUNTRIES.filter(c => c.name.replace(/[^a-zA-ZÀ-ÿ]/g, '').length === len).map(c => c.iso);
+    if (byNameLen.length >= 5 && byNameLen.length <= 35) {
+      addClue('quirky', `len_c_${len}`, '🤯 Curiosità', `Il suo nome in italiano ha esattamente ${len} lettere`, byNameLen, `è composto da ${len} lettere.`);
+    }
 
-  const endsConsonant = COUNTRIES.filter(c => /[bcdfghjklmnpqrstvwxyz]$/i.test(c.name.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))).map(c => c.iso);
-  out.push({
-    group: 'quirky',
-    topic: 'names',
-    cat: '🤯 Curiosità',
-    text: 'Il suo nome in italiano termina con una consonante',
-    valid: endsConsonant,
-    why: 'termina con una consonante.'
+    const byCapLen = COUNTRIES.filter(c => {
+      const cap = CAPITALS[c.iso];
+      return cap && cap.replace(/[^a-zA-ZÀ-ÿ]/g, '').length === len;
+    }).map(c => c.iso);
+    if (byCapLen.length >= 5 && byCapLen.length <= 35) {
+      addClue('culture', `len_cap_${len}`, '🏛️ Cultura', `Il nome della sua capitale ha esattamente ${len} lettere`, byCapLen, `ha una capitale scritta con ${len} lettere.`);
+    }
   });
 
   return out;
 }
 
 const CLUES = [
-  ...BASE_CLUES.map(c => ({ ...c, topic: c.group })),
+  ...BASE_CLUES,
   ...buildProceduralClues()
 ];
 
@@ -1012,15 +1055,24 @@ function refillClueDeck(cat) {
       candidates = [...pool];
     }
   }
+  // Mescolamento Fisher-Yates
   for (let i = candidates.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
   }
+  // Bilanciamento: favorisce gli indizi curati puri e separa temi simili consecutivi
+  const baseTexts = new Set(BASE_CLUES.map(b => b.text));
+  candidates.sort((a, b) => {
+    const aBase = baseTexts.has(a.text) ? 0 : 1;
+    const bBase = baseTexts.has(b.text) ? 0 : 1;
+    if (aBase !== bBase && Math.random() < 0.35) return aBase - bBase;
+    return 0;
+  });
   for (let i = 1; i < candidates.length; i++) {
-    const t1 = candidates[i - 1].topic || candidates[i - 1].group;
-    const t2 = candidates[i].topic || candidates[i].group;
+    const t1 = (candidates[i - 1].topic || candidates[i - 1].group).split('_')[0];
+    const t2 = (candidates[i].topic || candidates[i].group).split('_')[0];
     if (t1 === t2) {
-      const swapIdx = candidates.findIndex((c, idx) => idx > i && (c.topic || c.group) !== t1);
+      const swapIdx = candidates.findIndex((c, idx) => idx > i && (c.topic || c.group).split('_')[0] !== t1);
       if (swapIdx !== -1) {
         [candidates[i], candidates[swapIdx]] = [candidates[swapIdx], candidates[i]];
       }
@@ -1039,7 +1091,7 @@ function drawClue() {
   game.sessionUsedClues.add(chosen.text);
   if (!store.seenClues.includes(chosen.text)) {
     store.seenClues.push(chosen.text);
-    const maxHistory = Math.max(280, Math.floor(CLUES.length * 0.85));
+    const maxHistory = Math.max(160, Math.floor(CLUES.length * 0.85));
     if (store.seenClues.length > maxHistory) {
       store.seenClues = store.seenClues.slice(-Math.floor(CLUES.length * 0.75));
     }
@@ -1074,18 +1126,10 @@ const WORLD_H = 740;
 const TILE_OFFSETS = [-1, 0, 1];
 let copyGroups = [];
 
-async function fetchWithTimeout(url, ms = 8000) {
-  const ctrl = new AbortController();
-  const id = setTimeout(() => ctrl.abort(), ms);
-  try {
-    const res = await fetch(url, { signal: ctrl.signal });
-    clearTimeout(id);
-    if (!res.ok) return null;
-    return await res.json();
-  } catch {
-    clearTimeout(id);
-    return null;
-  }
+function fetchWithTimeout(url, ms = 7500) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), ms);
+  return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(id));
 }
 
 async function loadWorldTopology() {
@@ -1096,10 +1140,12 @@ async function loadWorldTopology() {
     'https://unpkg.com/world-atlas@2/countries-110m.json'
   ];
   for (const url of urls) {
-    const data = await fetchWithTimeout(url, 8000);
-    if (data && data.objects && data.objects.countries) return data;
+    try {
+      const res = await fetchWithTimeout(url, 8000);
+      if (res.ok) return await res.json();
+    } catch {}
   }
-  throw new Error('Impossibile scaricare la cartografia. Verifica la connessione internet e riprova.');
+  throw new Error('Impossibile scaricare la cartografia');
 }
 
 function renderInfiniteMap(topology) {
@@ -1738,7 +1784,7 @@ function confirmPin(timedOut = false) {
   updateHUD();
 }
 
-async function openCampBase() {
+function openCampBase() {
   game.phase = 'camp';
   const stars = getStarsCount();
   let isNewRecord = false;
@@ -1772,7 +1818,7 @@ async function openCampBase() {
 
   playSound(isNewRecord ? 'record' : 'camp');
 
-  await submitScoreToLeaderboard(game.mode, {
+  submitScoreToLeaderboard(game.mode, {
     km: game.totalKm,
     gems: game.gems,
     streak: game.bestRunStreak || game.streak,
@@ -1843,10 +1889,7 @@ function getStarsCount() {
 function updateHUD() {
   document.getElementById('hud-km').textContent = `${game.totalKm} km`;
   document.getElementById('hud-gems').textContent = game.gems;
-  const atlasText = `${Object.keys(store.found).length}/${COUNTRIES.length}`;
-  document.getElementById('hud-atlas-count').textContent = atlasText;
-  const mobAtlasEl = document.getElementById('mob-atlas-count');
-  if (mobAtlasEl) mobAtlasEl.textContent = atlasText;
+  document.getElementById('hud-atlas-count').textContent = `${Object.keys(store.found).length}/${COUNTRIES.length}`;
 
   const bestStreak = Math.max(store.bestOverallStreak || 0, store.bestEndless || 0, game.bestRunStreak || 0);
   document.getElementById('hud-best-streak').textContent = bestStreak;
@@ -1880,18 +1923,17 @@ function updateModeUI() {
 function applyPrefs() {
   document.documentElement.classList.toggle('dark', store.prefs.dark);
   document.body.classList.toggle('hide-borders', store.prefs.hideBorders);
-  const themeEmoji = store.prefs.dark ? '☀️' : '🌙';
-  const soundEmoji = store.prefs.sound ? '🔊' : '🔇';
-  document.getElementById('theme-icon').textContent = themeEmoji;
-  document.getElementById('sound-icon').textContent = soundEmoji;
+  document.getElementById('theme-icon').textContent = store.prefs.dark ? '☀️' : '🌙';
+  document.getElementById('sound-icon').textContent = store.prefs.sound ? '🔊' : '🔇';
   const mobTheme = document.getElementById('mob-theme-icon');
   const mobSound = document.getElementById('mob-sound-icon');
-  if (mobTheme) mobTheme.textContent = themeEmoji;
-  if (mobSound) mobSound.textContent = soundEmoji;
+  if (mobTheme) mobTheme.textContent = store.prefs.dark ? '☀️' : '🌙';
+  if (mobSound) mobSound.textContent = store.prefs.sound ? '🔊' : '🔇';
+
   const cat = store.prefs.category || 'all';
   const meta = CATEGORY_META[cat] || CATEGORY_META.all;
   document.getElementById('opt-category').value = cat;
-  document.getElementById('settings-clue-count').textContent = `${getPoolForCategory(cat).length} indizi`;
+  document.getElementById('settings-clue-count').textContent = `${getPoolForCategory(cat).length.toLocaleString('it-IT')} indizi`;
   document.getElementById('hud-cat-icon').textContent = meta.icon;
   document.getElementById('hud-cat-label').textContent = meta.label;
   document.getElementById('opt-hide-names').checked = store.prefs.hideNames;
@@ -2159,7 +2201,7 @@ function highlightSearchItem() {
 }
 
 /* ========================================================================
-   10. CLASSIFICA LOCALE CON PROFILO ESPLORATORE (100% OFFLINE / LOCALSTORAGE)
+   10. CLASSIFICA LOCALE CON PROFILO ESPLORATORE (100% OFFLINE / GITHUB PAGES)
    ======================================================================== */
 const AVATARS = ['🧭', '🗺️', '🏔️', '⛵', '✈️', '🔭', '🦉', '🦊', '🌋', '🏝️', '🌐', '🎒'];
 const SEED_EXPLORERS = [
@@ -2428,10 +2470,10 @@ function bindEvents() {
     }
   });
 
-  document.getElementById('btn-submit-current-run').addEventListener('click', async () => {
+  document.getElementById('btn-submit-current-run').addEventListener('click', () => {
     if (lbState.savedCurrentRun) return;
     lbState.savedCurrentRun = true;
-    await submitScoreToLeaderboard(game.mode, {
+    submitScoreToLeaderboard(game.mode, {
       km: game.totalKm,
       gems: game.gems,
       streak: game.bestRunStreak || game.streak,
@@ -2461,7 +2503,6 @@ function bindEvents() {
   document.getElementById('atlas-filter').addEventListener('input', renderAtlasList);
   document.getElementById('atlas-cont').addEventListener('change', renderAtlasList);
   document.getElementById('btn-settings').addEventListener('click', () => document.getElementById('modal-settings').classList.remove('hidden'));
-  document.getElementById('btn-mobile-menu').addEventListener('click', () => document.getElementById('modal-settings').classList.remove('hidden'));
   document.getElementById('btn-mode-pill').addEventListener('click', () => document.getElementById('modal-settings').classList.remove('hidden'));
   document.getElementById('btn-help').addEventListener('click', () => document.getElementById('modal-help').classList.remove('hidden'));
   document.getElementById('btn-theme').addEventListener('click', () => { store.prefs.dark = !store.prefs.dark; saveStore(); applyPrefs(); });
@@ -2472,30 +2513,19 @@ function bindEvents() {
     if (store.prefs.sound) playSound('pin');
   });
 
-  // Pulsanti rapidi nel Menu Impostazioni su Smartphone
-  document.getElementById('mob-btn-leaderboard').addEventListener('click', () => {
-    document.getElementById('modal-settings').classList.add('hidden');
-    openLeaderboardModal();
-  });
-  document.getElementById('mob-btn-atlas').addEventListener('click', () => {
-    document.getElementById('modal-settings').classList.add('hidden');
-    openAtlasModal('atlas');
-  });
-  document.getElementById('mob-btn-sound').addEventListener('click', () => {
-    store.prefs.sound = !store.prefs.sound;
-    saveStore();
-    applyPrefs();
-    if (store.prefs.sound) playSound('pin');
-  });
-  document.getElementById('mob-btn-theme').addEventListener('click', () => {
-    store.prefs.dark = !store.prefs.dark;
-    saveStore();
-    applyPrefs();
-  });
-  document.getElementById('mob-btn-help').addEventListener('click', () => {
-    document.getElementById('modal-settings').classList.add('hidden');
-    document.getElementById('modal-help').classList.remove('hidden');
-  });
+  // Pulsanti rapidi nel menu mobile (se presenti nel DOM)
+  const mobLogoBtn = document.getElementById('btn-mobile-logo-menu');
+  if (mobLogoBtn) mobLogoBtn.addEventListener('click', () => document.getElementById('modal-settings').classList.remove('hidden'));
+  const mobLb = document.getElementById('btn-mob-leaderboard');
+  if (mobLb) mobLb.addEventListener('click', () => { document.getElementById('modal-settings').classList.add('hidden'); openLeaderboardModal(); });
+  const mobAt = document.getElementById('btn-mob-atlas');
+  if (mobAt) mobAt.addEventListener('click', () => { document.getElementById('modal-settings').classList.add('hidden'); openAtlasModal('atlas'); });
+  const mobSo = document.getElementById('btn-mob-sound');
+  if (mobSo) mobSo.addEventListener('click', () => { store.prefs.sound = !store.prefs.sound; saveStore(); applyPrefs(); if (store.prefs.sound) playSound('pin'); });
+  const mobTh = document.getElementById('btn-mob-theme');
+  if (mobTh) mobTh.addEventListener('click', () => { store.prefs.dark = !store.prefs.dark; saveStore(); applyPrefs(); });
+  const mobHe = document.getElementById('btn-mob-help');
+  if (mobHe) mobHe.addEventListener('click', () => { document.getElementById('modal-settings').classList.add('hidden'); document.getElementById('modal-help').classList.remove('hidden'); });
 
   document.querySelectorAll('[data-close-modal]').forEach(btn => {
     btn.addEventListener('click', () => document.getElementById(btn.dataset.closeModal).classList.add('hidden'));
@@ -2546,16 +2576,13 @@ async function initApp() {
   loaderMsg.textContent = 'Tracciamento di 197 stati, isole e rotte infinite...';
 
   try {
-    if (typeof d3 === 'undefined' || typeof topojson === 'undefined') {
-      throw new Error('Librerie D3/TopoJSON non caricate. Controlla la connessione internet.');
-    }
     const topology = await loadWorldTopology();
     renderInfiniteMap(topology);
     loader.classList.add('hidden');
     applyPrefs();
     startSession('expedition');
   } catch (err) {
-    loaderMsg.textContent = err?.message || 'Errore di rete durante il caricamento della mappa.';
+    loaderMsg.textContent = 'Errore di rete durante il caricamento della mappa. Controlla la connessione.';
     retryBtn.classList.remove('hidden');
   }
 }
