@@ -1911,7 +1911,10 @@ function updateHUD() {
 
 function updateModeUI() {
   const names = { expedition: '5 Indizi', endless: 'Infinita ∞', survival: '3 Vite ❤️' };
-  document.getElementById('btn-mode-pill').textContent = names[game.mode] || '5 Indizi';
+  const label = names[game.mode] || '5 Indizi';
+  document.getElementById('btn-mode-pill').textContent = label;
+  const mobModeLabel = document.getElementById('mobile-mode-label');
+  if (mobModeLabel) mobModeLabel.textContent = label;
   document.querySelectorAll('.mode-opt').forEach(btn => {
     const active = btn.dataset.setMode === game.mode;
     btn.style.background = active ? 'var(--accent-forest)' : 'var(--card-paper)';
