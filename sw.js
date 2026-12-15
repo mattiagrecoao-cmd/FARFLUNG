@@ -1,4 +1,4 @@
-const CACHE_NAME = 'farflung-infinito-v3';
+const CACHE_NAME = 'farflung-infinito-v5';
 const APP_ASSETS = [
   './',
   './index.html',
