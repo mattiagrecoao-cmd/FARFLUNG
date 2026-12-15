@@ -54,20 +54,25 @@
        ======================================================================== -->
   <header class="fixed safe-top z-20 pointer-events-none">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-1.5 sm:gap-2">
-      <!-- Sinistra: Logo desktop + Modalità + Categoria -->
-      <div class="ff-card pointer-events-auto rounded-2xl px-2 sm:px-3 py-1.5 flex items-center gap-1.5 min-w-0 shrink-0">
-        <img src="./icon.png" alt="" class="hidden sm:block w-5 h-5 rounded-md object-cover shrink-0" onerror="this.style.display='none';">
-        <span class="hidden sm:inline font-serif-ff font-extrabold text-base tracking-tight shrink-0">FARFLUNG <span style="color: var(--accent-pin);">∞</span></span>
+      <!-- Sinistra su mobile: Logo cliccabile che apre il menu opzioni; su desktop: Logo + Modalità + Categoria -->
+      <button id="btn-mobile-logo-menu" type="button" class="sm:hidden ff-card pointer-events-auto w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 active:scale-95 transition" title="Apri Menu e Opzioni">
+        <img src="./icon.png" alt="Menu" class="w-6 h-6 rounded-lg object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+        <span class="hidden text-base">⚙️</span>
+      </button>
+
+      <div class="hidden sm:flex ff-card pointer-events-auto rounded-2xl px-3 py-1.5 items-center gap-1.5 min-w-0 shrink-0">
+        <img src="./icon.png" alt="" class="w-5 h-5 rounded-md object-cover shrink-0" onerror="this.style.display='none';">
+        <span class="font-serif-ff font-extrabold text-base tracking-tight shrink-0">FARFLUNG <span style="color: var(--accent-pin);">∞</span></span>
         <button id="btn-mode-pill" class="text-[11px] font-bold px-2 py-0.5 rounded-lg shrink-0 hover:opacity-80 transition" style="background: var(--subtle-bg); color: var(--accent-forest);" title="Cambia modalità di gioco">
           5 Indizi
         </button>
-        <button id="btn-cat-pill" class="text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-lg border transition flex items-center gap-1 shrink-0" style="background: var(--card-paper); border-color: var(--card-border); color: var(--ink-primary);" title="Filtra categoria di indizi">
+        <button id="btn-cat-pill" class="text-[11px] font-bold px-2 py-0.5 rounded-lg border transition flex items-center gap-1 shrink-0" style="background: var(--card-paper); border-color: var(--card-border); color: var(--ink-primary);" title="Filtra categoria di indizi">
           <span id="hud-cat-icon">🌍</span>
           <span id="hud-cat-label" class="hidden md:inline">Tutte</span>
         </button>
       </div>
 
-      <!-- Centro: Pillola KM + Gemme + Streak + Best Streak + Timer (stessa riga e livello su mobile e desktop) -->
+      <!-- Centro: Pillola KM + Gemme + Streak + Best Streak + Timer -->
       <div class="ff-card pointer-events-auto rounded-2xl px-2 sm:px-3 py-1.5 flex items-center justify-center gap-1.5 sm:gap-3.5 mx-auto min-w-0">
         <div class="flex items-center gap-1">
           <span class="font-mono-ff font-bold text-[11px] sm:text-base whitespace-nowrap" id="hud-km">0 km</span>
@@ -92,11 +97,10 @@
         </div>
       </div>
 
-      <!-- Destra: Solo logo cliccabile per menu su mobile; barra strumenti completa su desktop -->
-      <button id="btn-mobile-logo-menu" type="button" class="sm:hidden ff-card pointer-events-auto w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 active:scale-95 transition" title="Menu e Impostazioni">
-        <img src="./icon.png" alt="Menu" class="w-6 h-6 rounded-lg object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
-        <span class="hidden text-base">⚙️</span>
-      </button>
+      <!-- Destra su mobile: Solo modalità di gioco corrente, non cliccabile; su desktop: barra strumenti completa -->
+      <div id="mobile-mode-display" class="sm:hidden ff-card pointer-events-none rounded-2xl px-2.5 h-10 flex items-center justify-center shrink-0">
+        <span id="mobile-mode-label" class="text-[11px] font-extrabold whitespace-nowrap" style="color: var(--accent-forest);">5 Indizi</span>
+      </div>
 
       <div class="hidden sm:flex ff-card pointer-events-auto rounded-2xl px-1.5 py-1.5 items-center gap-1 shrink-0">
         <button id="btn-leaderboard" class="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition flex items-center justify-center gap-1" title="Classifica Globale e Personale">
@@ -516,6 +520,14 @@
     <div class="ff-card rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto ff-scroll">
       <div class="flex items-center justify-between">
         <h2 class="font-serif-ff text-xl font-bold">⚙️ Modalità & Opzioni</h2>
+      <div class="grid grid-cols-2 gap-2 sm:hidden">
+        <button id="btn-mob-leaderboard" type="button" class="ff-paper rounded-xl p-2.5 text-xs font-bold flex items-center justify-center gap-1.5 hover:opacity-85 transition">
+          <span>🏆</span><span>Classifica</span>
+        </button>
+        <button id="btn-mob-atlas" type="button" class="ff-paper rounded-xl p-2.5 text-xs font-bold flex items-center justify-center gap-1.5 hover:opacity-85 transition">
+          <span>🗺️</span><span>Atlante</span>
+        </button>
+      </div>
         <button data-close-modal="modal-settings" class="w-8 h-8 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 font-bold">✕</button>
       </div>
 
